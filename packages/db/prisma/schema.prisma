@@ -1,0 +1,642 @@
+// Kept data model.
+// - IDs are UUIDv7 (time-sortable), so `id` doubles as the sort/pagination key.
+// - Everything a customer owns hangs off an organization; every query is scoped by it.
+// - What can be booked is metadata: a resource type's attribute definitions are JSONB,
+//   a resource's values are JSONB, validated in the API against the definitions.
+// - Counters are denormalized onto parent rows; never COUNT(*) on a read path.
+// - Constraints and indexes Prisma can't express are added by hand in the migration SQL.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Accounts ────────────────────────────────────────────────────────────────
+
+enum MemberRole {
+  admin
+  staff
+  bookkeeper
+
+  @@map("member_role")
+}
+
+enum WeekStart {
+  monday
+  sunday
+
+  @@map("week_start")
+}
+
+model Organization {
+  id                  String       @id @default(uuid(7)) @db.Uuid
+  name                String
+  /// Danish CVR number, eight digits.
+  cvr                 String?      @db.Char(8)
+  address             String?
+  postalCity          String?      @map("postal_city")
+  /// Where customers reply to invoices; the seller's e-mail on the invoice.
+  invoiceEmail        String?      @map("invoice_email") @db.Citext
+  bankRegNumber       String?      @map("bank_reg_number") @db.VarChar(4)
+  bankAccountNumber   String?      @map("bank_account_number") @db.VarChar(10)
+  defaultPaymentTerms PaymentTerms @default(net_8) @map("default_payment_terms")
+  /// The last invoice number handed out this year; bumped in the transaction that drafts one.
+  invoiceSequence     Int          @default(0) @map("invoice_sequence")
+  invoiceSequenceYear Int?         @map("invoice_sequence_year")
+  /// Denormalized: kept in the transaction that creates a customer.
+  customerCount       Int          @default(0) @map("customer_count")
+  /// Denormalized invoice counters, kept in the transactions that draft and issue invoices.
+  invoiceCount        Int          @default(0) @map("invoice_count")
+  draftInvoiceCount   Int          @default(0) @map("draft_invoice_count")
+  /// Booked or sent and not yet paid, with their total including VAT.
+  openInvoiceCount    Int          @default(0) @map("open_invoice_count")
+  openInvoiceTotal    Int          @default(0) @map("open_invoice_total")
+  paidInvoiceCount    Int          @default(0) @map("paid_invoice_count")
+  createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  members       Membership[]
+  resourceTypes ResourceType[]
+  resources     Resource[]
+  products      Product[]
+  categories    ProductCategory[]
+  customers     Customer[]
+  bookings      Booking[]
+  invoices      Invoice[]
+  integrations  Integration[]
+  syncEntries   IntegrationSyncEntry[]
+
+  @@map("organizations")
+}
+
+model User {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  email        String    @unique @db.Citext
+  firstName    String    @map("first_name")
+  lastName     String    @default("") @map("last_name")
+  phone        String?
+  avatarUrl    String?   @map("avatar_url")
+  passwordHash String    @map("password_hash")
+  locale       String    @default("da") @db.VarChar(8)
+  timeZone     String    @default("Europe/Copenhagen") @map("time_zone")
+  weekStartsOn WeekStart @default(monday) @map("week_starts_on")
+  /// Null until the address is confirmed from the activation mail; until then sign-in is refused.
+  activatedAt  DateTime? @map("activated_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  memberships         Membership[]
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  activationTokens    ActivationToken[]
+
+  @@map("users")
+}
+
+model Membership {
+  userId         String     @map("user_id") @db.Uuid
+  organizationId String     @map("organization_id") @db.Uuid
+  role           MemberRole @default(staff)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, organizationId])
+  @@index([organizationId])
+  @@map("memberships")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  /// One family per login: every rotated token in it is the same session (device).
+  family    String    @db.Uuid
+  /// The browser that holds the session, for the "Aktive sessioner" list.
+  userAgent String?   @map("user_agent")
+  /// "Husk mig": the cookie outlives the browser and the token lives for days, not hours.
+  remember  Boolean   @default(false)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([family])
+  @@map("refresh_tokens")
+}
+
+/// Single use and short-lived; only the SHA-256 of the emailed token is stored.
+model PasswordResetToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+/// The link in the activation mail; single use, and only its SHA-256 is stored.
+model ActivationToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("activation_tokens")
+}
+
+// ─── What can be booked ──────────────────────────────────────────────────────
+
+enum RentalMode {
+  hourly
+  daily
+  loan
+
+  @@map("rental_mode")
+}
+
+enum UnitMode {
+  unique
+  stock
+
+  @@map("unit_mode")
+}
+
+enum PriceUnit {
+  hour
+  day
+  week
+  two_weeks
+  month
+
+  @@map("price_unit")
+}
+
+model ResourceType {
+  id                     String      @id @default(uuid(7)) @db.Uuid
+  organizationId         String      @map("organization_id") @db.Uuid
+  name                   String
+  rentalMode             RentalMode  @default(hourly) @map("rental_mode")
+  unitMode               UnitMode    @default(unique) @map("unit_mode")
+  /// AttributeDefinition[] from @kept/contracts, in display order.
+  attributes             Json        @default("[]") @db.JsonB
+  /// The standard prices every product of the type has.
+  priceUnits             PriceUnit[] @default([hour]) @map("price_units")
+  defaultDurationMinutes Int         @default(60) @map("default_duration_minutes")
+  minRentalDays          Int         @default(1) @map("min_rental_days")
+  /// Deposit in øre; null means none.
+  deposit                Int?
+  turnaroundMinutes      Int         @default(0) @map("turnaround_minutes")
+  resourceCount          Int         @default(0) @map("resource_count")
+  createdAt              DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  resources    Resource[]
+  products     Product[]
+
+  @@unique([organizationId, name])
+  @@map("resource_types")
+}
+
+model Resource {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  resourceTypeId String   @map("resource_type_id") @db.Uuid
+  name           String
+  /// Values keyed by the type's attribute keys; filtered through a GIN index.
+  attributes     Json     @default("{}") @db.JsonB
+  /// How many identical units there are, for types with unit mode "stock".
+  quantity       Int      @default(1)
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  resourceType ResourceType      @relation(fields: [resourceTypeId], references: [id], onDelete: NoAction)
+  products     ProductResource[]
+  bookings     Booking[]
+
+  @@index([organizationId, resourceTypeId, id(sort: Desc)])
+  /// Filtering on attribute values (`attributes @> {...}`).
+  @@index([attributes(ops: JsonbPathOps)], type: Gin, map: "resources_attributes_idx")
+  @@map("resources")
+}
+
+// ─── Products ────────────────────────────────────────────────────────────────
+
+enum ProductStatus {
+  draft
+  published
+  private
+
+  @@map("product_status")
+}
+
+enum VatClass {
+  standard
+  exempt
+
+  @@map("vat_class")
+}
+
+/// Everything that describes a product comes from its resource type: the values of the type's
+/// fields and a price for each of the type's price units.
+model Product {
+  id                  String        @id @default(uuid(7)) @db.Uuid
+  organizationId      String        @map("organization_id") @db.Uuid
+  resourceTypeId      String        @map("resource_type_id") @db.Uuid
+  /// The value of the type's first text field, kept for lists, booking titles and invoices.
+  name                String
+  /// Values keyed by the type's attribute keys; unique fields are looked up through a GIN index.
+  attributes          Json          @default("{}") @db.JsonB
+  /// ProductPrices from @kept/contracts: øre including VAT, keyed by price unit.
+  prices              Json          @default("{}") @db.JsonB
+  vatClass            VatClass      @default(standard) @map("vat_class")
+  status              ProductStatus @default(draft)
+  showInOnlineBooking Boolean       @default(true) @map("show_in_online_booking")
+  tags                String[]      @default([])
+  /// Accounting systems the product is created as an item in ("dinero", "economic", …).
+  accountingProviders String[]      @default([]) @map("accounting_providers")
+  /// The item's id in each accounting system it was created in, keyed by provider.
+  accountingIds       Json          @default("{}") @map("accounting_ids") @db.JsonB
+  /// The fields a product had before it took everything from its resource type; null for newer ones.
+  legacy              Json?         @db.JsonB
+  createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  resourceType ResourceType          @relation(fields: [resourceTypeId], references: [id], onDelete: NoAction)
+  resources    ProductResource[]
+  categories   ProductCategoryLink[]
+  addons       ProductAddon[]        @relation("ProductAddons")
+  addonOf      ProductAddon[]        @relation("AddonProducts")
+  bookings     Booking[]
+
+  @@index([organizationId, id(sort: Desc)])
+  @@index([resourceTypeId])
+  /// Unique fields (`attributes @> {...}` within a type).
+  @@index([attributes(ops: JsonbPathOps)], type: Gin, map: "products_attributes_idx")
+  @@map("products")
+}
+
+model ProductResource {
+  productId  String @map("product_id") @db.Uuid
+  resourceId String @map("resource_id") @db.Uuid
+  /// Order the resources are tried in when one is assigned automatically.
+  position   Int    @default(0)
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  @@id([productId, resourceId])
+  @@index([resourceId])
+  @@map("product_resources")
+}
+
+model ProductCategory {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  name           String
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  products     ProductCategoryLink[]
+
+  @@unique([organizationId, name])
+  @@map("product_categories")
+}
+
+model ProductCategoryLink {
+  productId  String @map("product_id") @db.Uuid
+  categoryId String @map("category_id") @db.Uuid
+
+  product  Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category ProductCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([productId, categoryId])
+  @@index([categoryId])
+  @@map("product_category_links")
+}
+
+model ProductAddon {
+  productId String @map("product_id") @db.Uuid
+  /// Another product of the organization (usually "simple") offered with this one.
+  addonId   String @map("addon_id") @db.Uuid
+  position  Int    @default(0)
+
+  product Product @relation("ProductAddons", fields: [productId], references: [id], onDelete: Cascade)
+  addon   Product @relation("AddonProducts", fields: [addonId], references: [id], onDelete: Cascade)
+
+  @@id([productId, addonId])
+  @@index([addonId])
+  @@map("product_addons")
+}
+
+// ─── Customers ───────────────────────────────────────────────────────────────
+
+enum CustomerKind {
+  business
+  private
+  association
+
+  @@map("customer_kind")
+}
+
+enum PaymentTerms {
+  on_booking
+  net_8
+  net_14
+  net_30
+  current_month_30
+
+  @@map("payment_terms")
+}
+
+model Customer {
+  id                 String               @id @default(uuid(7)) @db.Uuid
+  organizationId     String               @map("organization_id") @db.Uuid
+  name               String
+  kind               CustomerKind         @default(private)
+  email              String?              @db.Citext
+  phone              String?
+  address            String?
+  postalCity         String?              @map("postal_city")
+  cvr                String?              @db.Char(8)
+  /// EAN location number for e-invoicing public customers.
+  ean                String?              @db.Char(13)
+  paymentTerms       PaymentTerms         @default(net_8) @map("payment_terms")
+  /// The contact in the accounting system the customer is synced to.
+  accountingProvider IntegrationProvider? @map("accounting_provider")
+  accountingId       String?              @map("accounting_id")
+  /// Denormalized: bookings that aren't cancelled, kept in the booking's transaction.
+  bookingCount       Int                  @default(0) @map("booking_count")
+  lastBookedOn       DateTime?            @map("last_booked_on") @db.Date
+  /// Denormalized: booked, sent and paid invoices including VAT, kept in the invoice's transaction.
+  revenue            Int                  @default(0)
+  /// Denormalized: booked and sent invoices not yet paid.
+  openInvoicesTotal  Int                  @default(0) @map("open_invoices_total")
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  bookings     Booking[]
+  invoices     Invoice[]
+
+  /// The list, newest first; the kind filter adds `kind = ANY(...)`.
+  @@index([organizationId, id(sort: Desc)])
+  @@index([organizationId, kind, id(sort: Desc)])
+  /// Customer pickers, by name.
+  @@index([organizationId, name])
+  @@map("customers")
+}
+
+// ─── Bookings ────────────────────────────────────────────────────────────────
+
+enum BookingStatus {
+  confirmed
+  awaiting_payment
+  requested
+  /// From a connected calendar; shown but not held by the overlap constraint.
+  linked
+  cancelled
+
+  @@map("booking_status")
+}
+
+/// Bookings are inserted with raw SQL (the `blocked` range has no Prisma type), so the
+/// overlap constraint, not a check-then-insert, decides whether a resource is free.
+model Booking {
+  id             String                   @id @default(uuid(7)) @db.Uuid
+  organizationId String                   @map("organization_id") @db.Uuid
+  resourceId     String                   @map("resource_id") @db.Uuid
+  productId      String?                  @map("product_id") @db.Uuid
+  /// Null for linked calendar events.
+  customerId     String?                  @map("customer_id") @db.Uuid
+  invoiceId      String?                  @map("invoice_id") @db.Uuid
+  title          String
+  status         BookingStatus            @default(confirmed)
+  startsAt       DateTime                 @map("starts_at") @db.Timestamptz(3)
+  endsAt         DateTime                 @map("ends_at") @db.Timestamptz(3)
+  /// [starts_at - buffer before, ends_at + buffer after + turnaround): what the resource is busy for.
+  blocked        Unsupported("tstzrange")
+  /// True when the resource is a unique unit; only those are held by the exclusion constraint.
+  /// Stock resources are checked against their quantity under a row lock instead.
+  exclusive      Boolean                  @default(true)
+  units          Int                      @default(1)
+  participants   Int                      @default(1)
+  /// QuoteLine[] as priced when booked; invoices copy from here.
+  priceLines     Json                     @default("[]") @map("price_lines") @db.JsonB
+  subtotal       Int                      @default(0)
+  vat            Int                      @default(0)
+  total          Int                      @default(0)
+  vatRatePercent Int                      @default(25) @map("vat_rate_percent")
+  internalNote   String                   @default("") @map("internal_note")
+  /// The event id in the calendar a linked booking comes from.
+  externalId     String?                  @map("external_id")
+  cancelledAt    DateTime?                @map("cancelled_at") @db.Timestamptz(3)
+  createdAt      DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  resource     Resource     @relation(fields: [resourceId], references: [id], onDelete: NoAction)
+  product      Product?     @relation(fields: [productId], references: [id], onDelete: SetNull)
+  customer     Customer?    @relation(fields: [customerId], references: [id], onDelete: NoAction)
+  invoice      Invoice?     @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
+  /// The day view: an organization's bookings starting before the day ends.
+  @@index([organizationId, startsAt])
+  /// A customer's upcoming bookings.
+  @@index([customerId, startsAt])
+  @@index([invoiceId])
+  @@map("bookings")
+}
+
+// ─── Invoices ────────────────────────────────────────────────────────────────
+
+enum InvoiceStatus {
+  draft
+  booked
+  sent
+  paid
+
+  @@map("invoice_status")
+}
+
+enum InvoiceEventKind {
+  created
+  booked
+  sent
+  paid
+  /// Issued without booking or sending: the user hands over the PDF themselves.
+  issued
+
+  @@map("invoice_event_kind")
+}
+
+model Invoice {
+  id                 String               @id @default(uuid(7)) @db.Uuid
+  organizationId     String               @map("organization_id") @db.Uuid
+  customerId         String               @map("customer_id") @db.Uuid
+  /// "2026-0142": the year and the organization's sequence, unique per organization.
+  number             String
+  status             InvoiceStatus        @default(draft)
+  issuedOn           DateTime             @map("issued_on") @db.Date
+  dueOn              DateTime             @map("due_on") @db.Date
+  paymentTermsDays   Int                  @default(8) @map("payment_terms_days")
+  paymentTerms       PaymentTerms         @default(net_8) @map("payment_terms")
+  /// "Jeres reference": the customer's contact, printed as "Att.".
+  reference          String?
+  /// The customer's order or PO number.
+  orderNumber        String?              @map("order_number")
+  /// "Besked på fakturaen", printed above the payment instructions.
+  note               String               @default("")
+  currency           String               @default("DKK") @db.Char(3)
+  /// The customer's name when drafted, for the list and its search.
+  customerName       String               @map("customer_name")
+  /// InvoiceParty snapshots, so a sent invoice never changes when the customer does.
+  seller             Json                 @db.JsonB
+  buyer              Json                 @db.JsonB
+  subtotal           Int                  @default(0)
+  vat                Int                  @default(0)
+  total              Int                  @default(0)
+  vatRatePercent     Int                  @default(25) @map("vat_rate_percent")
+  accountingProvider IntegrationProvider? @map("accounting_provider")
+  accountingId       String?              @map("accounting_id")
+  bookedAt           DateTime?            @map("booked_at") @db.Timestamptz(3)
+  sentAt             DateTime?            @map("sent_at") @db.Timestamptz(3)
+  paidAt             DateTime?            @map("paid_at") @db.Timestamptz(3)
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  customer     Customer       @relation(fields: [customerId], references: [id], onDelete: NoAction)
+  lines        InvoiceLine[]
+  events       InvoiceEvent[]
+  bookings     Booking[]
+
+  @@unique([organizationId, number])
+  /// The list, newest first, with or without a status tab.
+  @@index([organizationId, id(sort: Desc)])
+  @@index([organizationId, status, id(sort: Desc)])
+  /// A customer's invoices ("Se alle fakturaer").
+  @@index([customerId, id(sort: Desc)])
+  @@map("invoices")
+}
+
+model InvoiceLine {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  invoiceId   String  @map("invoice_id") @db.Uuid
+  bookingId   String? @map("booking_id") @db.Uuid
+  position    Int     @default(0)
+  description String
+  quantity    Decimal @default(1) @db.Decimal(12, 2)
+  unit        String  @default("stk.")
+  /// Without VAT, like `amount`.
+  unitPrice   Int     @map("unit_price")
+  amount      Int
+  vatRatePercent Int  @default(25) @map("vat_rate_percent")
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId, position])
+  @@map("invoice_lines")
+}
+
+model InvoiceEvent {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  invoiceId String           @map("invoice_id") @db.Uuid
+  kind      InvoiceEventKind
+  /// Who or what did it ("Dinero", a user's name), for the history text.
+  actor     String?
+  at        DateTime         @default(now()) @db.Timestamptz(3)
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId, at])
+  @@map("invoice_events")
+}
+
+// ─── Integrations ────────────────────────────────────────────────────────────
+
+enum IntegrationProvider {
+  dinero
+  economic
+  billy
+  uniconta
+  mobilepay
+  stripe
+  google_calendar
+  outlook
+
+  @@map("integration_provider")
+}
+
+model Integration {
+  id             String              @id @default(uuid(7)) @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  provider       IntegrationProvider
+  /// The provider account's name ("Nordlys ApS"), shown on the card.
+  accountLabel   String?             @map("account_label")
+  /// API keys or tokens, AES-256-GCM encrypted by the API with INTEGRATION_SECRET; never sent to clients.
+  credentials    Bytes?
+  /// The last four characters of a stored API key, so the user can tell which key it is.
+  keyHint        String?             @map("key_hint") @db.VarChar(4)
+  /// IntegrationSettings from @kept/contracts.
+  settings       Json                @default("{}") @db.JsonB
+  /// Sales accounts and VAT codes read from the provider on connect and sync.
+  options        Json                @default("{}") @db.JsonB
+  connectedAt    DateTime            @default(now()) @map("connected_at") @db.Timestamptz(3)
+  lastSyncedAt   DateTime?           @map("last_synced_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, provider])
+  @@map("integrations")
+}
+
+enum IntegrationSyncKind {
+  connected
+  synced
+  invoice_booked
+  product_created
+  sync_failed
+  disconnected
+
+  @@map("integration_sync_kind")
+}
+
+/// The integrations page's log: what happened with which provider, newest first.
+model IntegrationSyncEntry {
+  id             String              @id @default(uuid(7)) @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  provider       IntegrationProvider
+  kind           IntegrationSyncKind
+  /// The account connected to, the invoice number booked, or what went wrong.
+  detail         String?
+  /// Happened on a test account, because the provider's keys aren't set.
+  test           Boolean             @default(false)
+  at             DateTime            @default(now()) @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, id(sort: Desc)])
+  @@map("integration_sync_entries")
+}
