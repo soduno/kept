@@ -1,0 +1,13 @@
+import { Module } from "@nestjs/common";
+import { AuthModule } from "../auth/auth.module.js";
+import { ResourceTypesModule } from "../resource-types/resource-types.module.js";
+import { ResourcesController } from "./resources.controller.js";
+import { ResourcesRepository } from "./resources.repository.js";
+import { ResourcesService } from "./resources.service.js";
+
+@Module({
+  imports: [AuthModule, ResourceTypesModule],
+  controllers: [ResourcesController],
+  providers: [ResourcesService, ResourcesRepository],
+})
+export class ResourcesModule {}
