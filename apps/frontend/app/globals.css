@@ -1,0 +1,124 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap");
+@import "tailwindcss";
+
+/* static: the component stylesheets read these as var(--…), which Tailwind can't see. */
+@theme static {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+
+  --color-brand: #0e6b5c;
+  --color-brand-hover: #0a4f44;
+  --color-brand-tint: #e3f1ee;
+  --color-panel: #0e3b34;
+  --color-panel-card: #12463e;
+  --color-mint: #3fd0ae;
+  --color-on-mint: #0b201b;
+  --color-panel-heading: #ffffff;
+  --color-panel-body: #cfe6e0;
+  --color-panel-muted: #a9cfc6;
+  --color-panel-text: #e7f2ef;
+  --color-ink: #16181d;
+  --color-muted: #5b5f66;
+  --color-soft: #3a3d44;
+  --color-surface: #ffffff;
+  --color-field-border: #d6d6d0;
+  --color-divider: #e4e4df;
+  --color-disabled-bg: #d6d6d0;
+  --color-disabled-ink: #4a4d53;
+  --color-warn: #b4410b;
+  --color-amber: #b7791f;
+  --color-page: #f6f6f3;
+  --color-timeline-light: #5fbfa9;
+  --color-timeline-dark: #3e8f7e;
+  --color-hero-from: #14866f;
+  --color-hero-done-from: #1fa383;
+  --color-hero-ring: #eef6f4;
+  --color-step-idle: #f3f3ef;
+  --color-step-idle-icon: #8a8d93;
+  --color-step-idle-caption: #6b6f76;
+
+  --color-rail: #101615;
+  --color-rail-fg: #c9d6d2;
+  --color-rail-muted: #8a9c97;
+  --color-rail-raised: #1a2321;
+  --color-rail-line: #33413e;
+  --color-rail-active: #22302c;
+  --color-rail-count: #26332f;
+  --color-rail-avatar: #2b3a36;
+  --color-segment: #edede8;
+  --color-grid: #efefea;
+  --color-neutral-soft: #edede8;
+  --color-success-soft: #e3f1ee;
+  --color-success-ink: #0a4f44;
+  --color-success-line: #b9ddd4;
+  --color-warning-control: #e2a882;
+  --color-plan-track: #fafaf7;
+  --color-plan-busy: #d9d9d3;
+  --color-info-soft: #e4ecfb;
+  --color-info-ink: #1d3f8a;
+  --color-notice-soft: #fbf0d9;
+  --color-notice-ink: #6b4100;
+  --color-warning-row: #fff8f3;
+  --color-warning-grid: #f3e6dc;
+  --color-warning-soft: #fdede3;
+  --color-warning-line: #f3c9ae;
+  --color-warning-ink: #8a3208;
+  --color-warning-deep: #5e2205;
+  --color-blocked: #f1f1ec;
+  --color-blocked-light: #fafaf7;
+
+  --color-surface-subtle: #fafaf7;
+  --color-row-selected: #f3f9f7;
+  --color-line-dashed: #a8a8a0;
+  --color-pill: #eef0ec;
+  --color-plum-soft: #f3e4f1;
+  --color-plum-ink: #6b2161;
+  --color-avatar-teal: #d6eee8;
+  --color-avatar-blue: #dce6fa;
+  --color-avatar-amber: #f7e6cc;
+  --color-avatar-violet: #eadcf2;
+  --color-avatar-rose: #f3dcdc;
+  --color-avatar-sage: #e1ebd9;
+  --color-danger: #a3360a;
+
+  --color-provider-dinero: #1f5ea8;
+  --color-provider-economic: #2e2e33;
+  --color-provider-billy: #5b3fa8;
+  --color-provider-uniconta: #0f7a8a;
+  --color-provider-mobilepay: #3d5afe;
+  --color-provider-stripe: #4b47b8;
+  --color-provider-google: #2c6a3f;
+  --color-provider-outlook: #0f5ca8;
+  --color-provider-gmail: #ea4335;
+  --color-provider-outlook-mail: #0f6cbd;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    line-height: normal;
+    color: var(--color-ink);
+    background: var(--color-page);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  input:focus {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 1px;
+  }
+}
+
+/* Reduced motion has to win over every component's own transition. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    /* biome-ignore lint/complexity/noImportantStyles: see above */
+    transition-duration: 0s !important;
+  }
+}
