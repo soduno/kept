@@ -1,0 +1,45 @@
+.page_header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  &_back {
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+
+  &_title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 600;
+
+    &[data-under-back="true"] {
+      margin-top: 4px;
+    }
+
+    .status_pill {
+      vertical-align: middle;
+    }
+  }
+
+  &_title_note {
+    font: 500 14px var(--font-sans);
+    vertical-align: middle;
+    color: var(--color-muted);
+  }
+
+  &_subtitle {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  &_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
