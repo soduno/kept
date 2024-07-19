@@ -1,0 +1,60 @@
+.radio_card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--color-field-border);
+  border-radius: 10px;
+  font-size: 14px;
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+
+  @media (hover: hover) {
+    &:hover:not(:has(:checked)) {
+      border-color: var(--color-muted);
+    }
+  }
+
+  /* The selected card's 2px border would push its text, so the padding gives the pixel back. */
+  &:has(:checked) {
+    padding: 11px;
+    border: 2px solid var(--color-brand);
+    background: var(--color-row-selected);
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  &_input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--color-brand);
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  &_text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &_title {
+    display: block;
+    font-weight: 600;
+  }
+
+  &_detail {
+    display: block;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+}
