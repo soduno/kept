@@ -1,0 +1,26 @@
+.status_pill {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font: 600 12px var(--font-sans);
+  white-space: nowrap;
+
+  &[data-tone="neutral"] {
+    color: var(--color-soft);
+    background: var(--color-neutral-soft);
+  }
+
+  &[data-tone="info"] {
+    color: var(--color-info-ink);
+    background: var(--color-info-soft);
+  }
+
+  &[data-tone="warning"] {
+    color: var(--color-warning-ink);
+    background: var(--color-warning-soft);
+  }
+
+  &[data-tone="success"] {
+    color: var(--color-success-ink);
+    background: var(--color-success-soft);
+  }
+}
