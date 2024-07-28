@@ -1,0 +1,21 @@
+@mixin hover {
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      @content;
+    }
+  }
+}
+
+@mixin press {
+  &:active:not(:disabled) {
+    @content;
+  }
+}
+
+@mixin link {
+  @apply text-brand underline transition;
+
+  @include hover {
+    @apply text-brand-hover;
+  }
+}

@@ -1,0 +1,21 @@
+@use "interaction" as *;
+
+@mixin field-label {
+  @apply text-label text-fg;
+}
+
+@mixin field-control {
+  @apply h-field w-full rounded-field border border-line-strong bg-field px-3.5 text-base text-fg transition md:text-input;
+
+  &::placeholder {
+    @apply text-muted;
+  }
+
+  @include hover {
+    @apply border-muted;
+  }
+
+  &:focus {
+    @apply outline-2 outline-offset-1 outline-brand;
+  }
+}
