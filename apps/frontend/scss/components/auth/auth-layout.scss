@@ -1,0 +1,98 @@
+/* Zero specificity, so any component class that styles its own link wins. */
+:where(.auth_layout a) {
+  color: var(--color-brand);
+  text-decoration: underline;
+  transition: color 150ms;
+}
+
+:where(.auth_layout a:hover) {
+  color: var(--color-brand-hover);
+}
+
+.auth_layout {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-page);
+
+  &_main {
+    display: flex;
+    flex: 1 1 50%;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: min(100%, 520px);
+    padding: 48px 64px;
+    background: var(--color-surface);
+  }
+
+  &_column {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  &_footer {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  &_panel {
+    display: flex;
+    flex: 1 1 50%;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: min(100%, 480px);
+    padding: 64px 56px;
+    color: var(--color-panel-text);
+    background: var(--color-panel);
+  }
+
+  &_panel_content {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  &[data-variant="login"] &_panel_content {
+    gap: 36px;
+  }
+
+  &[data-variant="register"] &_panel_content {
+    gap: 32px;
+  }
+
+  &[data-variant="password"] &_panel_content {
+    gap: 24px;
+  }
+
+  @media (max-width: 1279px) {
+    &_panel {
+      padding: 48px 40px;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    &_panel {
+      display: none;
+    }
+
+    &_main {
+      padding: 40px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    &_main {
+      padding: 24px 20px;
+    }
+  }
+}
