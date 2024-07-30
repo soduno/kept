@@ -1,0 +1,30 @@
+.auth_heading {
+  &_title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 600;
+    line-height: normal;
+  }
+
+  &_lead {
+    margin: 8px 0 0;
+    font-size: 15px;
+    color: var(--color-muted);
+
+    &[data-relaxed="true"] {
+      line-height: 1.5;
+    }
+
+    & strong {
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+  }
+
+  @media (max-width: 767px) {
+    &_title {
+      font-size: 28px;
+    }
+  }
+}

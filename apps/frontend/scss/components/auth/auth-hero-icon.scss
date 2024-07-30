@@ -1,0 +1,29 @@
+.auth_hero_icon {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 18px;
+
+  &_mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    color: #fff;
+    background: linear-gradient(
+      140deg,
+      var(--color-hero-from),
+      var(--color-brand) 55%,
+      var(--color-brand-hover)
+    );
+    box-shadow:
+      0 0 0 8px var(--color-hero-ring),
+      0 10px 24px -8px rgb(14 107 92 / 0.55);
+
+    &[data-tone="done"] {
+      border-radius: 50%;
+      background: linear-gradient(140deg, var(--color-hero-done-from), var(--color-brand));
+    }
+  }
+}
