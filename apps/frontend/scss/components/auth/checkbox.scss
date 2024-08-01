@@ -1,0 +1,30 @@
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--color-soft);
+
+  &_input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    /* The browser's own checkbox margin, which the design keeps. */
+    margin: 3px 3px 3px 4px;
+    accent-color: var(--color-brand);
+  }
+
+  &[data-align="start"] {
+    align-items: flex-start;
+  }
+
+  &[data-align="start"] &_input {
+    margin-top: 1px;
+  }
+
+  &[data-disabled="true"] {
+    color: var(--color-muted);
+    opacity: 0.6;
+    cursor: default;
+  }
+}
