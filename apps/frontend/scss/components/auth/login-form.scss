@@ -1,0 +1,15 @@
+.login_form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 380px;
+
+  &_status {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--color-brand-hover);
+    background: var(--color-brand-tint);
+  }
+}
