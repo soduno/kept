@@ -1,0 +1,32 @@
+.rental_kind_picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  &_chip {
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--color-field-border);
+    border-radius: 99px;
+    font: 500 13px var(--font-sans);
+    color: var(--color-soft);
+    background: var(--color-surface);
+    cursor: pointer;
+    transition:
+      border-color 150ms,
+      background-color 150ms,
+      color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-muted);
+      }
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--color-brand);
+      color: var(--color-brand-hover);
+      background: var(--color-brand-tint);
+    }
+  }
+}
