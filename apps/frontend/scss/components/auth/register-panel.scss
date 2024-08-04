@@ -1,0 +1,53 @@
+.register_panel {
+  &_tagline {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-panel-heading);
+  }
+
+  &_steps {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &_step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--color-panel-card);
+  }
+
+  &_number {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-on-mint);
+    background: var(--color-mint);
+  }
+
+  &_title {
+    color: var(--color-panel-heading);
+  }
+
+  &_text {
+    display: block;
+    margin-top: 2px;
+    font-size: 14px;
+    color: var(--color-panel-muted);
+  }
+}
