@@ -1,0 +1,20 @@
+.text_button {
+  align-self: flex-start;
+  padding: 8px 0;
+  border: 0;
+  font: 600 14px var(--font-sans);
+  color: var(--color-brand);
+  background: transparent;
+  cursor: pointer;
+  transition: color 150ms;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-brand-hover);
+    }
+  }
+
+  &[data-inline="true"] {
+    padding: 0;
+  }
+}
