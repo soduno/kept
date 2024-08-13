@@ -1,0 +1,25 @@
+.booking_collision_alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-warning-line);
+  border-radius: 12px;
+  color: var(--color-warning-deep);
+  background: var(--color-warning-soft);
+
+  &_text {
+    flex: 1 1 320px;
+    font-size: 14px;
+  }
+
+  &_action {
+    padding: 10px 14px;
+    border: 1px solid var(--color-warning-line);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--color-surface);
+  }
+}
