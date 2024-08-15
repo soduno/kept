@@ -1,0 +1,55 @@
+.new_booking_clash {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-warning-line);
+  border-radius: 12px;
+  color: var(--color-warning-deep);
+  background: var(--color-warning-soft);
+
+  &_message {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  &_icon {
+    display: flex;
+    flex: none;
+    margin-top: 1px;
+  }
+
+  &_text {
+    font-size: 14px;
+  }
+
+  &_heading {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  &_suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &_suggestion {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-warning-control);
+    border-radius: 8px;
+    font: 500 13px var(--font-sans);
+    color: var(--color-warning-deep);
+    background: var(--color-surface);
+    cursor: pointer;
+    transition: border-color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-warn);
+      }
+    }
+  }
+}
