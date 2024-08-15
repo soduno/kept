@@ -1,0 +1,103 @@
+.booking_timeline {
+  overflow-x: auto;
+  border: 1px solid var(--color-divider);
+  border-radius: 14px;
+  background: var(--color-surface);
+
+  &_grid {
+    min-width: 900px;
+  }
+
+  &_head {
+    display: flex;
+    border-bottom: 1px solid var(--color-divider);
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  &_corner {
+    flex: none;
+    width: 180px;
+    padding: 12px 16px;
+  }
+
+  &_hours {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+
+  &_hour {
+    padding: 12px 6px;
+  }
+
+  &_row {
+    display: flex;
+    border-bottom: 1px solid var(--color-grid);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &[data-collision="true"] {
+      background: var(--color-warning-row);
+    }
+  }
+
+  &_resource {
+    flex: none;
+    width: 180px;
+    padding: 14px 16px;
+  }
+
+  &_name {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  &_meta {
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  &_row[data-collision="true"] &_meta {
+    font-weight: 500;
+    color: var(--color-warning-ink);
+  }
+
+  &_track {
+    position: relative;
+    flex: 1;
+    height: 72px;
+    background: repeating-linear-gradient(90deg, var(--color-grid) 0 1px, transparent 1px 10%);
+  }
+
+  &_row[data-collision="true"] &_track {
+    height: 96px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--color-warning-grid) 0 1px,
+      transparent 1px 10%
+    );
+  }
+
+  &_empty {
+    margin: 0;
+    padding: 20px 16px;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  &_overlap {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    border-radius: 6px;
+    background: repeating-linear-gradient(
+      135deg,
+      rgb(180 65 11 / 0.16) 0 6px,
+      transparent 6px 12px
+    );
+    pointer-events: none;
+  }
+}
