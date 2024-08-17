@@ -1,0 +1,35 @@
+.new_booking_price {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--color-divider);
+  border-radius: 14px;
+  font-size: 14px;
+  background: var(--color-surface);
+
+  &_heading {
+    margin: 0 0 4px;
+    font-size: 15px;
+  }
+
+  &_line,
+  &_total {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  &_line[data-muted="true"] {
+    color: var(--color-muted);
+  }
+
+  &_rule {
+    height: 1px;
+    background: var(--color-divider);
+  }
+
+  &_total {
+    font-size: 16px;
+    font-weight: 600;
+  }
+}
