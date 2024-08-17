@@ -1,0 +1,11 @@
+.new_booking_free {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-success-line);
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--color-success-ink);
+  background: var(--color-success-soft);
+}
