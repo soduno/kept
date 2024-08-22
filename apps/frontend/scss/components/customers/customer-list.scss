@@ -1,0 +1,238 @@
+.customer_list {
+  flex: 3 1 520px;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-divider);
+  border-radius: 14px;
+  background: var(--color-surface);
+
+  &_tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  &_search {
+    display: flex;
+    flex: 1 1 220px;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--color-field-border);
+    border-radius: 10px;
+    color: var(--color-muted);
+    box-sizing: border-box;
+    transition: border-color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-muted);
+      }
+    }
+
+    &:focus-within {
+      outline: 2px solid var(--color-brand);
+      outline-offset: 1px;
+    }
+  }
+
+  &_search_input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    border: 0;
+    font: 14px var(--font-sans);
+    color: var(--color-ink);
+    background: transparent;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &_filter {
+    display: flex;
+    margin: 0;
+    padding: 3px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--color-segment);
+  }
+
+  &_filter_legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &_filter_option {
+    height: 34px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    font: 500 13px var(--font-sans);
+    color: var(--color-ink);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--color-surface-subtle);
+      }
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--color-surface);
+    }
+  }
+
+  &_scroll {
+    overflow-x: auto;
+  }
+
+  &_table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  &_head {
+    padding: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--color-muted);
+
+    &:first-child {
+      padding-left: 16px;
+    }
+
+    &:last-child {
+      padding-right: 16px;
+    }
+
+    &[data-align="end"] {
+      text-align: right;
+    }
+  }
+
+  &_row {
+    position: relative;
+    border-top: 1px solid var(--color-grid);
+    background: var(--color-surface);
+    transition: background-color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--color-surface-subtle);
+      }
+    }
+
+    &[data-selected="true"] {
+      background: var(--color-row-selected);
+    }
+  }
+
+  &_cell {
+    padding: 12px 10px;
+
+    &:first-child {
+      padding-left: 16px;
+    }
+
+    &:last-child {
+      padding-right: 16px;
+    }
+
+    &[data-align="end"] {
+      text-align: right;
+    }
+
+    &[data-tone="muted"] {
+      color: var(--color-muted);
+    }
+  }
+
+  &_customer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* The name's button covers the whole row, so a click anywhere selects the customer. */
+  &_pick {
+    padding: 0;
+    border: 0;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:focus-visible::after {
+      outline: 2px solid var(--color-ink);
+      outline-offset: -2px;
+    }
+  }
+
+  &_name {
+    font-weight: 600;
+  }
+
+  &_email {
+    display: block;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  &_empty {
+    margin: 0;
+    padding: 20px 16px;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  &_more {
+    display: block;
+    width: 100%;
+    height: 44px;
+    border: 0;
+    border-top: 1px solid var(--color-grid);
+    font: 500 13px var(--font-sans);
+    color: var(--color-brand);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 150ms;
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: var(--color-surface-subtle);
+      }
+    }
+
+    &:disabled {
+      color: var(--color-muted);
+      cursor: default;
+    }
+  }
+}
