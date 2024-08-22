@@ -1,0 +1,45 @@
+.customer_avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 600;
+  color: var(--color-ink);
+
+  &[data-size="row"] {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  &[data-size="card"] {
+    width: 52px;
+    height: 52px;
+    font-size: 17px;
+  }
+
+  &[data-tint="teal"] {
+    background: var(--color-avatar-teal);
+  }
+
+  &[data-tint="blue"] {
+    background: var(--color-avatar-blue);
+  }
+
+  &[data-tint="amber"] {
+    background: var(--color-avatar-amber);
+  }
+
+  &[data-tint="violet"] {
+    background: var(--color-avatar-violet);
+  }
+
+  &[data-tint="rose"] {
+    background: var(--color-avatar-rose);
+  }
+
+  &[data-tint="sage"] {
+    background: var(--color-avatar-sage);
+  }
+}

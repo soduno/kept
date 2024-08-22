@@ -1,0 +1,187 @@
+.customer_card {
+  display: flex;
+  flex: 2 1 320px;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+
+  &_panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    border: 1px solid var(--color-divider);
+    border-radius: 14px;
+    background: var(--color-surface);
+
+    &[data-gap="wide"] {
+      gap: 14px;
+    }
+
+    &[data-size="small"] {
+      font-size: 13px;
+    }
+  }
+
+  &_head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  &_identity {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &_name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 20px;
+  }
+
+  &_subtitle {
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+
+  &_edit {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--color-field-border);
+    border-radius: 10px;
+    font: inherit;
+    color: var(--color-ink);
+    background: var(--color-surface);
+    cursor: pointer;
+    transition: border-color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-muted);
+      }
+    }
+  }
+
+  &_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &_primary,
+  &_secondary {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+
+  &_primary {
+    font-weight: 600;
+    color: #fff;
+    background: var(--color-brand);
+    transition: background-color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        color: #fff;
+        background: var(--color-brand-hover);
+      }
+    }
+  }
+
+  &_secondary {
+    border: 1px solid var(--color-field-border);
+    font-weight: 500;
+    transition: border-color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-muted);
+      }
+    }
+  }
+
+  &_rule {
+    height: 1px;
+    background: var(--color-grid);
+  }
+
+  &_details {
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+    margin: 0;
+  }
+
+  &_detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+
+    dt {
+      color: var(--color-muted);
+    }
+
+    dd {
+      margin: 0;
+      text-align: right;
+    }
+  }
+
+  &_synced {
+    font-weight: 500;
+    color: var(--color-success-ink);
+
+    &[data-synced="false"] {
+      font-weight: 400;
+      color: var(--color-muted);
+    }
+  }
+
+  &_heading {
+    margin: 0 0 4px;
+    font-size: 15px;
+  }
+
+  &_booking {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    background: var(--color-page);
+  }
+
+  &_booking_title {
+    font-weight: 600;
+  }
+
+  &_booking_resource {
+    display: block;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  &_booking_when {
+    white-space: nowrap;
+    color: var(--color-soft);
+  }
+
+  &_empty {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+
+  &_all {
+    font-weight: 600;
+    color: var(--color-brand);
+  }
+}
