@@ -1,0 +1,122 @@
+.invoice_paper {
+  display: flex;
+  flex: 3 1 560px;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 48px 52px;
+  border: 1px solid var(--color-divider);
+  border-radius: 6px;
+  background: var(--color-surface);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 5%);
+
+  &_top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  &_seller {
+    font: 600 22px var(--font-display);
+  }
+
+  &_address {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  &_meta {
+    font-size: 13px;
+    line-height: 1.7;
+    text-align: right;
+  }
+
+  &_heading {
+    font: 600 28px var(--font-display);
+    color: var(--color-brand);
+  }
+
+  &_bill_to {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  &_eyebrow {
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  &_lines {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  &_head {
+    padding: 8px;
+    border-bottom: 1px solid var(--color-field-border);
+    font-size: 11px;
+    font-weight: 600;
+    text-align: left;
+    color: var(--color-muted);
+
+    &[data-align="end"] {
+      text-align: right;
+    }
+  }
+
+  &_cell {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--color-grid);
+    font-size: 13px;
+
+    &[data-align="end"] {
+      text-align: right;
+    }
+  }
+
+  &_totals {
+    display: flex;
+    flex-direction: column;
+    align-self: flex-end;
+    gap: 8px;
+    width: 300px;
+    margin: 0;
+    font-size: 13px;
+  }
+
+  &_total {
+    display: flex;
+    justify-content: space-between;
+
+    dd {
+      margin: 0;
+    }
+
+    &[data-grand="true"] {
+      padding-top: 8px;
+      border-top: 1px solid var(--color-ink);
+      font-size: 16px;
+      font-weight: 600;
+    }
+  }
+
+  &_footer {
+    padding-top: 16px;
+    border-top: 1px solid var(--color-divider);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  &_note {
+    margin: 0 0 8px;
+    color: var(--color-ink);
+  }
+}
