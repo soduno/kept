@@ -1,0 +1,215 @@
+.new_invoice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+
+  &_main {
+    display: flex;
+    flex: 3 1 640px;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  &_aside {
+    display: flex;
+    flex: 1 1 300px;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  &_grid {
+    display: grid;
+    gap: 16px;
+
+    &[data-columns="2"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &[data-columns="3"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  &_strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--color-soft);
+    background: var(--color-page);
+  }
+
+  &_due {
+    margin-left: auto;
+  }
+
+  &_hint {
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  &_bookings {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &_booking {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-divider);
+    border-radius: 10px;
+    font-size: 14px;
+    background: var(--color-surface);
+    cursor: pointer;
+    transition:
+      background-color 150ms,
+      border-color 150ms;
+
+    @media (hover: hover) {
+      &:hover:not(:has(:checked)) {
+        border-color: var(--color-muted);
+      }
+    }
+
+    &:has(:checked) {
+      border-color: var(--color-brand);
+      background: var(--color-row-selected);
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--color-ink);
+      outline-offset: 2px;
+    }
+  }
+
+  &_booking_check {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--color-brand);
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  &_booking_text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &_booking_title {
+    font-weight: 600;
+  }
+
+  &_booking_when {
+    display: block;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  &_booking_amount {
+    font-weight: 500;
+  }
+
+  &_empty {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  &_extra {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid var(--color-divider);
+    border-radius: 14px;
+    background: var(--color-surface);
+
+    textarea.form_field_control {
+      height: 72px;
+    }
+  }
+
+  &_sum {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+
+    &[data-tone="muted"] {
+      color: var(--color-muted);
+    }
+  }
+
+  &_rule {
+    height: 1px;
+    background: var(--color-ink);
+  }
+
+  &_grand {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  &_grand_label {
+    font-weight: 600;
+  }
+
+  &_grand_amount {
+    font: 600 28px var(--font-display);
+  }
+
+  &_recipient {
+    font-size: 13px;
+    color: var(--color-soft);
+  }
+
+  &_send {
+    height: 48px;
+    border: 0;
+    border-radius: 10px;
+    font: 600 15px var(--font-sans);
+    color: #fff;
+    background: var(--color-brand);
+    cursor: pointer;
+    transition: background-color 150ms;
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: var(--color-brand-hover);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-ink);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      color: var(--color-disabled-ink);
+      background: var(--color-disabled-bg);
+      cursor: default;
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+  }
+
+  &_note {
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+}

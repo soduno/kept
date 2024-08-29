@@ -1,0 +1,65 @@
+.invoice_view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+
+  &_aside {
+    display: flex;
+    flex: 2 1 300px;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+
+    .checkbox {
+      color: var(--color-ink);
+    }
+  }
+
+  &_placeholder {
+    flex: 3 1 560px;
+    min-height: 640px;
+    border: 1px solid var(--color-divider);
+    border-radius: 6px;
+    background: var(--color-surface-subtle);
+  }
+
+  &_issued {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  &_details {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  &_detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &_detail_label {
+    color: var(--color-muted);
+  }
+
+  &_detail_value {
+    margin: 0;
+  }
+
+  &_history {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: -4px 0 0;
+    padding: 0;
+    font-size: 13px;
+    list-style: none;
+    color: var(--color-soft);
+  }
+}
