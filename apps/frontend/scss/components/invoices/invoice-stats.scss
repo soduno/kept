@@ -1,0 +1,33 @@
+.invoice_stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+
+  &_card {
+    padding: 16px;
+    border: 1px solid var(--color-divider);
+    border-radius: 14px;
+    background: var(--color-surface);
+
+    &[data-warning="true"] {
+      border-color: var(--color-warning-line);
+      color: var(--color-warning-ink);
+      background: var(--color-warning-soft);
+    }
+  }
+
+  &_label,
+  &_detail {
+    font-size: 12px;
+    color: var(--color-muted);
+
+    [data-warning="true"] > & {
+      color: inherit;
+    }
+  }
+
+  &_amount {
+    margin-top: 4px;
+    font: 600 24px var(--font-display);
+  }
+}

@@ -1,0 +1,221 @@
+.invoice_table {
+  overflow: hidden;
+  border: 1px solid var(--color-divider);
+  border-radius: 14px;
+  background: var(--color-surface);
+
+  &_tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  &_tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &_tab {
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--color-field-border);
+    border-radius: 99px;
+    font: 500 13px var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-surface);
+    cursor: pointer;
+    transition:
+      background-color 150ms,
+      border-color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-muted);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-ink);
+      outline-offset: 2px;
+    }
+
+    &[aria-selected="true"] {
+      border-color: var(--color-ink);
+      color: #fff;
+      background: var(--color-ink);
+    }
+  }
+
+  &_tab_count {
+    opacity: 0.75;
+  }
+
+  &_search {
+    display: flex;
+    flex: 0 1 260px;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    margin-left: auto;
+    padding: 0 12px;
+    border: 1px solid var(--color-field-border);
+    border-radius: 10px;
+    color: var(--color-muted);
+    box-sizing: border-box;
+    transition: border-color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-muted);
+      }
+    }
+
+    &:focus-within {
+      outline: 2px solid var(--color-brand);
+      outline-offset: 1px;
+    }
+  }
+
+  &_search_input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    border: 0;
+    font: 14px var(--font-sans);
+    color: var(--color-ink);
+    background: transparent;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &_scroll {
+    overflow-x: auto;
+  }
+
+  &_table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  &_head {
+    padding: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--color-muted);
+
+    &:first-child {
+      padding-left: 16px;
+    }
+
+    &:last-child {
+      padding-right: 16px;
+    }
+
+    &[data-align="end"] {
+      text-align: right;
+    }
+  }
+
+  &_row {
+    border-top: 1px solid var(--color-grid);
+    transition: background-color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--color-surface-subtle);
+      }
+    }
+  }
+
+  &_cell {
+    padding: 12px 10px;
+
+    &:first-child {
+      padding-left: 16px;
+    }
+
+    &:last-child {
+      padding-right: 16px;
+    }
+
+    &[data-align="end"] {
+      text-align: right;
+    }
+
+    &[data-weight="strong"] {
+      font-weight: 600;
+    }
+
+    &[data-tone="muted"] {
+      color: var(--color-muted);
+    }
+
+    &[data-tone="soft"] {
+      color: var(--color-soft);
+    }
+  }
+
+  &_number {
+    color: inherit;
+    text-decoration: none;
+    transition: color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--color-brand);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-ink);
+      outline-offset: 2px;
+    }
+  }
+
+  &_empty {
+    margin: 0;
+    padding: 20px 16px;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  &_more {
+    display: block;
+    width: 100%;
+    height: 44px;
+    border: 0;
+    border-top: 1px solid var(--color-grid);
+    font: 500 13px var(--font-sans);
+    color: var(--color-brand);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 150ms;
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: var(--color-surface-subtle);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-ink);
+      outline-offset: -2px;
+    }
+
+    &:disabled {
+      color: var(--color-muted);
+      cursor: default;
+    }
+  }
+}
