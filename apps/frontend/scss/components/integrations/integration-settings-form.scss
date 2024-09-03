@@ -1,0 +1,31 @@
+.integration_settings_form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &_sync {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-muted);
+
+    & + & {
+      margin-top: -12px;
+    }
+  }
+
+  &_options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    .checkbox {
+      color: var(--color-ink);
+    }
+  }
+
+  &_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
