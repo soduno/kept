@@ -1,0 +1,21 @@
+.settings_profile {
+  &_photo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &_avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    font-size: 26px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--color-rail-avatar);
+  }
+}
