@@ -1,0 +1,11 @@
+.settings_company_logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 110px;
+  border: 1px dashed var(--color-line-dashed);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--color-muted);
+  background: var(--color-surface-subtle);
+}
