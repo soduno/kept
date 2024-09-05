@@ -1,0 +1,17 @@
+{
+  "twoFactor": true,
+  "notifications": [
+    { "name": "new-booking", "label": "Ny booking", "on": true },
+    { "name": "booking-changed", "label": "Booking ændret eller aflyst", "on": true },
+    { "name": "collision", "label": "Kollision opdaget", "on": true },
+    { "name": "invoice-paid", "label": "Faktura betalt", "on": false },
+    { "name": "invoice-overdue", "label": "Faktura forfalden", "on": true },
+    { "name": "daily-summary", "label": "Daglig oversigt kl. 07:00", "on": true }
+  ],
+  "subscription": {
+    "plan": "[PLANNAVN]",
+    "price": "[PRIS]",
+    "renews": "[DATO]",
+    "card": "[0000]"
+  }
+}
