@@ -1,0 +1,50 @@
+.settings_subscription {
+  &_plan {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px;
+    border-radius: 12px;
+    color: var(--color-rail-fg);
+    background: var(--color-rail);
+  }
+
+  &_name {
+    font-size: 16px;
+    color: #fff;
+  }
+
+  &_terms {
+    display: block;
+    font-size: 13px;
+  }
+
+  &_change {
+    height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    font: 600 13px var(--font-sans);
+    color: var(--color-on-mint);
+    background: var(--color-mint);
+    cursor: pointer;
+    transition: filter 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        filter: brightness(1.06);
+      }
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+  }
+}
