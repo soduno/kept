@@ -1,0 +1,19 @@
+.integration_tile {
+  &_text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &_name {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  &_description {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+}

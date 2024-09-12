@@ -1,0 +1,43 @@
+.integration_mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  font: 600 18px var(--font-display);
+  color: #fff;
+
+  &[data-provider="dinero"] {
+    background: var(--color-provider-dinero);
+  }
+
+  &[data-provider="economic"] {
+    background: var(--color-provider-economic);
+  }
+
+  &[data-provider="billy"] {
+    background: var(--color-provider-billy);
+  }
+
+  &[data-provider="uniconta"] {
+    background: var(--color-provider-uniconta);
+  }
+
+  &[data-provider="mobilepay"] {
+    background: var(--color-provider-mobilepay);
+  }
+
+  &[data-provider="stripe"] {
+    background: var(--color-provider-stripe);
+  }
+
+  &[data-provider="google_calendar"] {
+    background: var(--color-provider-google);
+  }
+
+  &[data-provider="outlook"] {
+    background: var(--color-provider-outlook);
+  }
+}
