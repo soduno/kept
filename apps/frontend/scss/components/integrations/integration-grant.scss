@@ -1,0 +1,12 @@
+.integration_grant {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--color-soft);
+
+  &_text {
+    margin: 0;
+  }
+}
