@@ -1,0 +1,51 @@
+.sync_log {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-divider);
+  border-radius: 14px;
+  font-size: 13px;
+  list-style: none;
+  background: var(--color-surface);
+
+  &_entry {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+
+    & + & {
+      border-top: 1px solid var(--color-grid);
+    }
+
+    &[data-problem="true"] {
+      background: var(--color-warning-row);
+    }
+  }
+
+  &_dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-brand);
+
+    [data-problem="true"] > & {
+      background: var(--color-warn);
+    }
+  }
+
+  &_text {
+    flex: 1;
+  }
+
+  &_when {
+    color: var(--color-muted);
+  }
+
+  &_empty {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+}
