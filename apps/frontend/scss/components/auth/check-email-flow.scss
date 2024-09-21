@@ -1,0 +1,76 @@
+.check_email_flow {
+  &_apps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  &_app {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: 44px;
+    border: 1px solid var(--color-field-border);
+    border-radius: 10px;
+    font: 600 14px var(--font-sans);
+    color: var(--color-ink);
+    text-decoration: none;
+    background: var(--color-surface);
+    transition:
+      border-color 150ms,
+      transform 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--color-ink);
+        border-color: var(--color-brand);
+      }
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+
+  &_app_dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+
+    &[data-provider="gmail"] {
+      background: var(--color-provider-gmail);
+    }
+
+    &[data-provider="outlook"] {
+      background: var(--color-provider-outlook-mail);
+    }
+  }
+
+  &_notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-divider);
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-soft);
+    background: var(--color-page);
+  }
+
+  &_notice_icon {
+    flex: none;
+    margin-top: 2px;
+    color: var(--color-brand);
+  }
+
+  &_back {
+    align-self: flex-start;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+}
