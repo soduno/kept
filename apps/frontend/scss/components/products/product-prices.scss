@@ -1,0 +1,35 @@
+.product_prices {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid var(--color-divider);
+  border-radius: 14px;
+  background: var(--color-surface);
+
+  &_top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &_heading {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    font-size: 16px;
+  }
+
+  &_hint {
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  &_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+}
