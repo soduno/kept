@@ -1,0 +1,69 @@
+.product_sidebar {
+  display: flex;
+  flex: 2 1 280px;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+
+  &_panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--color-divider);
+    border-radius: 14px;
+    background: var(--color-surface);
+
+    &[data-gap="tight"] {
+      gap: 10px;
+    }
+  }
+
+  &_heading {
+    margin: 0;
+    font-size: 15px;
+  }
+
+  &_drop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 150px;
+    border: 1px dashed var(--color-line-dashed);
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--color-muted);
+    background: var(--color-surface-subtle);
+  }
+
+  &_tags {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    &_label {
+      font-size: 12px;
+      color: var(--color-muted);
+    }
+  }
+
+  &_choice {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &_hint {
+    /* Lines up with the checkbox label: box width plus its margins and the gap. */
+    margin-left: 35px;
+    font-size: 13px;
+    color: var(--color-brand);
+    transition: color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--color-brand-hover);
+      }
+    }
+  }
+}
