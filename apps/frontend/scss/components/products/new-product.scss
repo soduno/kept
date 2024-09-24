@@ -1,0 +1,49 @@
+.new_product {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  &_body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  &_main,
+  &_sections {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  &_main {
+    flex: 3 1 560px;
+  }
+
+  /* The numbered circle before each section's heading. */
+  &_step {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-right: 8px;
+    border-radius: 50%;
+    font-size: 12px;
+    color: var(--color-surface);
+    background: var(--color-brand);
+  }
+
+  &_required {
+    margin-left: 2px;
+    color: var(--color-warn);
+  }
+
+  /* The design's checkboxes here are ink, not the auth screens' softer grey. */
+  .checkbox {
+    color: var(--color-ink);
+  }
+}
