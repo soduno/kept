@@ -1,0 +1,114 @@
+.resource_type_list {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 260px;
+
+  &_item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--color-divider);
+    border-radius: 14px;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    background: var(--color-surface);
+    cursor: pointer;
+    transition: border-color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-field-border);
+      }
+    }
+
+    &[aria-pressed="true"] {
+      border: 2px solid var(--color-brand);
+    }
+  }
+
+  &_monogram {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+
+    &[data-tone="success"] {
+      color: var(--color-success-ink);
+      background: var(--color-success-soft);
+    }
+
+    &[data-tone="notice"] {
+      color: var(--color-notice-ink);
+      background: var(--color-notice-soft);
+    }
+
+    &[data-tone="info"] {
+      color: var(--color-info-ink);
+      background: var(--color-info-soft);
+    }
+
+    &[data-tone="plum"] {
+      color: var(--color-plum-ink);
+      background: var(--color-plum-soft);
+    }
+
+    &[data-tone="neutral"] {
+      color: var(--color-soft);
+      background: var(--color-pill);
+    }
+  }
+
+  &_text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &_name {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  &_meta {
+    display: block;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  &_empty {
+    margin: 0;
+    padding: 12px 0;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  &_new {
+    height: 44px;
+    border: 1px dashed var(--color-line-dashed);
+    border-radius: 14px;
+    font: 500 14px var(--font-sans);
+    color: var(--color-soft);
+    background: transparent;
+    cursor: pointer;
+    transition: border-color 150ms;
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        border-color: var(--color-muted);
+      }
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+}
