@@ -1,0 +1,103 @@
+# Kept
+
+Kept is a booking platform for anything. A library lends books, an office lends laptops, a
+holiday company lets houses: Kept doesn't know or care. What can be booked is described as data,
+so a new kind of thing is a few clicks in the app, not a code change.
+
+On top of the calendar Kept handles customers, products with prices and VAT, invoices, and sync
+to the accounting systems Dinero and e-conomic. The UI is in Danish.
+
+![Bookings](docs/screenshots/bookings.png)
+
+## How it works
+
+- A **resource type** (Lokale, Computer, Bog) defines the attributes its resources have: name,
+  kind, whether it's required, and the options to pick from.
+- A **resource** is one bookable thing of a type. Its attribute values live in a JSONB column and
+  are validated against the type's definitions.
+- A **product** is what a customer pays for: a resource with prices per hour, day or booking,
+  VAT, images and tags. Products can be created as items in Dinero.
+- A **booking** reserves a resource for a time range. Postgres guarantees there are no overlaps
+  with an exclusion constraint on a `tstzrange`, so two bookings can never collide, however many
+  API instances are running.
+- **Invoices** are built from bookings and sent to the customer or to the connected accounting
+  system.
+
+## Screens
+
+The screenshots come from the Kept design, which the app is built to match.
+
+|                                                                                                                 |                                                                                                       |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| ![New booking](docs/screenshots/new-booking.png) **Ny booking** warns about collisions and suggests free slots. | ![Customers](docs/screenshots/customers.png) **Kunder**                                               |
+| ![Resource types](docs/screenshots/resource-types.png) **Ressourcetyper** define what can be booked.            | ![New product](docs/screenshots/new-product.png) **Nyt produkt** is built from the type's own fields. |
+| ![Invoices](docs/screenshots/invoices.png) **Fakturaer**                                                        | ![New invoice](docs/screenshots/new-invoice.png) **Ny faktura**                                       |
+| ![Invoice](docs/screenshots/invoice.png) **Faktura**                                                            | ![Integrations](docs/screenshots/integrations.png) **Integrationer** with Dinero and e-conomic        |
+| ![Settings](docs/screenshots/settings.png) **Indstillinger** for profile, company and team                      | ![Login](docs/screenshots/login.png) **Log ind**                                                      |
+
+## Built with
+
+| Part         | Stack                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------- |
+| Frontend     | Next.js 16 (App Router, React 19), TanStack Query, Tailwind 4 + SCSS                              |
+| API          | NestJS 11 on Fastify, Node 24, ESM, Zod validation via shared contracts                           |
+| Database     | Postgres 17 through Prisma 7 (`@prisma/adapter-pg`)                                               |
+| Shared state | Redis 7 for rate limits and short-lived caches                                                    |
+| Auth         | Short-lived JWT access tokens and rotating refresh tokens in an httpOnly cookie, email activation |
+| Mail         | SMTP via nodemailer                                                                               |
+| Tooling      | pnpm workspaces, Turborepo, Biome, TypeScript strict, Vitest                                      |
+
+There is no realtime layer. Clients read over REST and refetch through TanStack Query.
+
+## Layout
+
+One pnpm workspace orchestrated by Turborepo.
+
+| Path                 | Package           | What it is                                                        |
+| -------------------- | ----------------- | ----------------------------------------------------------------- |
+| `apps/api`           | `@kept/api`       | NestJS HTTP server on `:4000`, one module per domain              |
+| `apps/frontend`      | `@kept/frontend`  | Next.js web app on `:3000`                                        |
+| `packages/contracts` | `@kept/contracts` | Zod schemas and DTO types shared by both apps                     |
+| `packages/db`        | `@kept/db`        | Prisma schema, migrations, the generated client and the demo seed |
+
+Only the API talks to the database. The frontend talks to the API through a same-origin `/api`
+proxy.
+
+## Getting started
+
+You need Node 24, pnpm 10, Docker and [mkcert](https://github.com/FiloSottile/mkcert).
+
+1. Copy `.env.example` to `.env` and fill in `JWT_SECRET` and `INTEGRATION_SECRET`.
+2. Add `127.0.0.1 kept.local` to your hosts file.
+3. Install and start everything:
+
+```sh
+pnpm install
+pnpm certs
+pnpm infra:up
+pnpm db:migrate
+pnpm dev
+```
+
+Open https://kept.local:3000 and create an account. Without `SMTP_HOST` the activation mail is
+printed to the API log.
+
+To fill the newest activated account with demo resource types, products, customers, bookings and
+invoices around today, run `pnpm db:seed:demo`. Run it again for fresh demo rows; your own rows
+are left alone.
+
+## Commands
+
+| Command                             | What it does                                                           |
+| ----------------------------------- | ---------------------------------------------------------------------- |
+| `pnpm dev`                          | Runs the API and the frontend in watch mode                            |
+| `pnpm build`                        | Builds every package and app                                           |
+| `pnpm lint`                         | Biome lint and format check                                            |
+| `pnpm format`                       | Biome fixes                                                            |
+| `pnpm typecheck`                    | TypeScript across the workspace                                        |
+| `pnpm test`                         | API end-to-end tests against the real Postgres (`kept_test`) and Redis |
+| `pnpm infra:up` / `pnpm infra:down` | Starts or stops Postgres (port 5433) and Redis (port 6380)             |
+| `pnpm db:migrate`                   | Creates and applies a migration after a schema change                  |
+| `pnpm db:seed:demo`                 | Fills the dev database with demo data                                  |
+
+Before a change is done, `pnpm lint && pnpm typecheck && pnpm test` must pass.
