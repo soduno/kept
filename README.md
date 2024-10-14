@@ -101,3 +101,17 @@ are left alone.
 | `pnpm db:seed:demo`                 | Fills the dev database with demo data                                  |
 
 Before a change is done, `pnpm lint && pnpm typecheck && pnpm test` must pass.
+
+## Production
+
+`compose.prod.yml` runs Postgres, Redis, the migrations, the API and the frontend in Docker, from
+one image built by the `Dockerfile`. Only the frontend is published, on `127.0.0.1:3101`
+(`KEPT_PORT`), for a reverse proxy on the host to serve over HTTPS.
+
+```sh
+cp .env.production.example .env.production   # fill in the secrets and APP_URL
+docker compose -f compose.prod.yml up -d --build
+```
+
+Deploy a new version with `git pull` and the same `up -d --build`; migrations run before the API
+starts. Without `SMTP_HOST` the emails are in `docker compose -f compose.prod.yml logs api`.

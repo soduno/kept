@@ -1,0 +1,64 @@
+# Production: Postgres, Redis, the API and the frontend, all in Docker.
+#   cp .env.production.example .env.production   # and fill in the secrets
+#   docker compose -f compose.prod.yml up -d --build
+# Only the frontend is published, on 127.0.0.1:${KEPT_PORT}, for a reverse proxy on the host
+# to serve over HTTPS. The browser reaches the API through the frontend's /api proxy.
+name: kept
+
+# Only migrate builds the image; api and frontend run the same image, so it is built once.
+x-app: &app
+  image: kept:latest
+  pull_policy: never
+  env_file: .env.production
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    # POSTGRES_PASSWORD comes from .env.production.
+    env_file: .env.production
+    environment:
+      POSTGRES_USER: kept
+      POSTGRES_DB: kept
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kept"]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    build: .
+    command: ["pnpm", "db:deploy"]
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *app
+    command: ["pnpm", "--filter", "@kept/api", "start"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  frontend:
+    <<: *app
+    command: ["pnpm", "--filter", "@kept/frontend", "start"]
+    ports: ["127.0.0.1:${KEPT_PORT:-3101}:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  redisdata:
