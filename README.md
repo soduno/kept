@@ -16,10 +16,12 @@ to the accounting systems Dinero and e-conomic. The UI is in Danish.
 - A **resource** is one bookable thing of a type. Its attribute values live in a JSONB column and
   are validated against the type's definitions.
 - A **product** is what a customer pays for: a resource with prices per hour, day or booking,
-  VAT, images and tags. Products can be created as items in Dinero.
-- A **booking** reserves a resource for a time range. Postgres guarantees there are no overlaps
-  with an exclusion constraint on a `tstzrange`, so two bookings can never collide, however many
-  API instances are running.
+  VAT, images, tags and a stock of identical units. Products can be created as items in Dinero.
+- A **booking** is for one customer and holds one or more lines: a product, a quantity and the
+  time range it is away for. The booking's own period is the span of its lines. Creating one
+  locks the products' rows and checks, in the same transaction, that no moment of a line needs
+  more units than the product has in stock, so two bookings can never take the same unit,
+  however many API instances are running.
 - **Invoices** are built from bookings and sent to the customer or to the connected accounting
   system.
 
