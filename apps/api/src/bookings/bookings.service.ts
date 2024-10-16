@@ -1,61 +1,79 @@
 import {
-  type Availability,
-  type AvailabilityQuery,
-  type AvailabilitySuggestion,
-  BOOKING_SLOT_MINUTES,
   BOOKING_TIME_ZONE,
-  type BookingDay,
-  type BookingDayQuery,
+  type BookingDetailDto,
   type BookingDto,
+  type BookingPeriod,
+  type BookingPeriodQuery,
   type BookingQuote,
   type BookingQuoteBody,
+  type BookingQuoteLine,
+  type BookingToday,
   type CreateBookingBody,
+  type QuoteLine,
 } from "@kept/contracts";
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
-import { MailService } from "../mail/mail.service.js";
 import {
-  type BookedRow,
-  bookingDay,
-  byResource,
-  isBooked,
-  timelineBooking,
-} from "./booking-day.js";
-import { quoteBooking } from "./booking-quote.js";
-import { MINUTE_MS, MINUTES_PER_DAY, SAME_RESOURCE_SUGGESTIONS } from "./bookings.constants.js";
-import { BookingsRepository, type DayRow, type PricedProduct } from "./bookings.repository.js";
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { MailService } from "../mail/mail.service.js";
+import { storedPrices } from "../products/product-prices.js";
+import { bookingDetail } from "./booking-detail.js";
+import { bookingPeriod } from "./booking-period.js";
+import { linePrice, vatOf } from "./booking-quote.js";
+import { bookingToday } from "./booking-today.js";
+import { MINUTE_MS, MINUTES_PER_DAY, STANDARD_VAT_PERCENT } from "./bookings.constants.js";
+import { BookingsRepository, type QuoteRow } from "./bookings.repository.js";
+import { productSummary } from "./product-summary.js";
 
 const ISO_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: BOOKING_TIME_ZONE });
 
-interface Range {
-  from: number;
-  to: number;
+function minutesOf(row: QuoteRow): number {
+  return (row.endsAt.getTime() - row.startsAt.getTime()) / MINUTE_MS;
 }
 
-/** What a booking keeps the resource busy for: its time plus the buffers around it. */
-interface Padding {
-  before: number;
-  after: number;
+function vatRateOf(row: QuoteRow): number {
+  return row.vatClass === "exempt" ? 0 : STANDARD_VAT_PERCENT;
 }
 
-function padded(startsAt: number, endsAt: number, padding: Padding): Range {
-  return { from: startsAt - padding.before, to: endsAt + padding.after };
+function priceOf(row: QuoteRow): QuoteLine {
+  return linePrice(row.name, storedPrices(row.prices), row.quantity, minutesOf(row));
 }
 
-function overlaps(booking: BookedRow, range: Range): boolean {
-  return booking.blockedFrom.getTime() < range.to && booking.blockedTo.getTime() > range.from;
+/** Each line's VAT at its product's rate, summed. */
+function totalsOf(rows: QuoteRow[]): { total: number; vat: number } {
+  let total = 0;
+  let vat = 0;
+  for (const row of rows) {
+    const amount = priceOf(row).amount;
+    total += amount;
+    vat += vatOf(amount, vatRateOf(row));
+  }
+  return { total, vat };
 }
 
-/** The bookings `range` runs into on a resource, and whether there is still room for it. */
-function check(group: DayRow[], range: Range) {
-  const [first] = group;
-  const conflicts = group.filter(isBooked).filter((booking) => overlaps(booking, range));
-  const room = first?.unitMode === "stock" ? first.quantity : 1;
-  return { conflicts, free: conflicts.length < room };
-}
+function quoteLine(row: QuoteRow): BookingQuoteLine {
+  const busy =
+    row.busyTitle && row.busyEndsAt && row.freeFrom
+      ? {
+          title: row.busyTitle,
+          endsAt: row.busyEndsAt.toISOString(),
+          freeFrom: row.freeFrom.toISOString(),
+        }
+      : null;
+  const alternative =
+    row.alternativeId && row.alternativeName
+      ? { id: row.alternativeId, name: row.alternativeName }
+      : null;
 
-/** The resource is busy for the type's turnaround after each booking. */
-function turnaround(minutes: number): Padding {
-  return { before: 0, after: minutes * MINUTE_MS };
+  return {
+    price: priceOf(row),
+    stock: row.stock,
+    available: Math.max(row.available, 0),
+    busy,
+    alternative,
+  };
 }
 
 @Injectable()
@@ -65,154 +83,113 @@ export class BookingsService {
     private readonly mail: MailService,
   ) {}
 
-  async day(organizationId: string, query: BookingDayQuery): Promise<BookingDay> {
-    const rows = await this.bookingsRepository.day(organizationId, query.date, null);
-    return bookingDay(query.date, rows, new Date());
+  async period(organizationId: string, query: BookingPeriodQuery): Promise<BookingPeriod> {
+    const rows = await this.bookingsRepository.period(organizationId, query.from, query.to);
+    return bookingPeriod(query.from, query.to, rows);
   }
 
-  /**
-   * Whether the resource is free for the time, with the type's turnaround. When it isn't: the
-   * first free times of the same length on the same resource that day, then the same time on
-   * the other resources of its type.
-   */
-  async availability(organizationId: string, query: AvailabilityQuery): Promise<Availability> {
-    const resource = await this.bookingsRepository.resource(organizationId, query.resourceId);
-    if (!resource?.active) throw new NotFoundException("resource_not_found");
-
-    const startsAt = new Date(query.startsAt);
-    const rows = await this.bookingsRepository.day(
-      organizationId,
-      ISO_DATE.format(startsAt),
-      resource.resourceTypeId,
-    );
-    const padding = turnaround(resource.resourceType.turnaroundMinutes);
-    const start = startsAt.getTime();
-    const end = Date.parse(query.endsAt);
-    const groups = byResource(rows);
-    const own = groups.find((group) => group[0]?.resourceId === resource.id) ?? [];
-    const { conflicts, free } = check(own, padded(start, end, padding));
-
-    return {
-      available: free,
-      conflicts: conflicts.map((booking) => timelineBooking(booking, true)),
-      suggestions: free ? [] : this.suggestions(own, groups, start, end, padding),
-    };
+  async today(organizationId: string): Promise<BookingToday> {
+    const now = new Date();
+    const rows = await this.bookingsRepository.today(organizationId, ISO_DATE.format(now));
+    return bookingToday(rows, now);
   }
 
   async quote(organizationId: string, body: BookingQuoteBody): Promise<BookingQuote> {
-    const product = await this.bookingsRepository.product(organizationId, body.productId);
-    if (!product) throw new NotFoundException("product_not_found");
-    return this.priced(product, body);
+    const rows = await this.quoted(organizationId, body);
+    return { lines: rows.map(quoteLine), ...totalsOf(rows) };
   }
 
+  /**
+   * The booking's period is the span of its lines. A type rented by the day or lent out can't
+   * be booked for less than its minimum days.
+   */
   async create(organizationId: string, body: CreateBookingBody): Promise<BookingDto> {
-    const [product, resource, customer] = await Promise.all([
-      this.bookingsRepository.product(organizationId, body.productId),
-      this.bookingsRepository.resource(organizationId, body.resourceId),
+    const [rows, customer] = await Promise.all([
+      this.quoted(organizationId, body),
       this.bookingsRepository.customer(organizationId, body.customerId),
     ]);
-    if (!product) throw new NotFoundException("product_not_found");
-    if (!resource?.active) throw new NotFoundException("resource_not_found");
     if (!customer) throw new NotFoundException("customer_not_found");
 
-    const offered = product.resources.map((link) => link.resourceId);
-    if (offered.length > 0 && !offered.includes(resource.id)) {
-      throw new BadRequestException("resource_not_offered");
-    }
-    const startsAt = new Date(body.startsAt);
-    const endsAt = new Date(body.endsAt);
-    const { rentalMode, minRentalDays, turnaroundMinutes } = resource.resourceType;
-    const shortest = minRentalDays * MINUTES_PER_DAY * MINUTE_MS;
-    if (rentalMode !== "hourly" && endsAt.getTime() - startsAt.getTime() < shortest) {
-      throw new BadRequestException("rental_too_short");
-    }
-
-    const quote = this.priced(product, body);
-    const blocked = padded(startsAt.getTime(), endsAt.getTime(), turnaround(turnaroundMinutes));
-    const stock = resource.resourceType.unitMode === "stock";
-
-    const id = await this.bookingsRepository.create(
-      {
-        organizationId,
-        resourceId: resource.id,
-        productId: product.id,
-        customerId: customer.id,
-        title: customer.name,
-        status: "confirmed",
-        startsAt,
-        endsAt,
-        blockedFrom: new Date(blocked.from),
-        blockedTo: new Date(blocked.to),
-        exclusive: !stock,
-        participants: body.participants,
-        priceLines: quote.lines,
-        subtotal: quote.total - quote.vat,
-        vat: quote.vat,
-        total: quote.total,
-        vatRatePercent: quote.vatRatePercent,
-        internalNote: body.internalNote,
-      },
-      stock ? resource.quantity : null,
+    const short = rows.find(
+      (row) => row.rentalMode !== "hourly" && minutesOf(row) < row.minRentalDays * MINUTES_PER_DAY,
     );
+    if (short) throw new BadRequestException({ message: "rental_too_short", line: short.position });
+
+    const lines = rows.map((row) => {
+      const price = priceOf(row);
+      return {
+        productId: row.productId,
+        quantity: row.quantity,
+        startsAt: row.startsAt,
+        endsAt: row.endsAt,
+        blockedTo: row.blockedTo,
+        priceLines: [price],
+        total: price.amount,
+      };
+    });
+    const { total, vat } = totalsOf(rows);
+    const startsAt = new Date(Math.min(...rows.map((row) => row.startsAt.getTime())));
+    const endsAt = new Date(Math.max(...rows.map((row) => row.endsAt.getTime())));
+
+    const id = await this.bookingsRepository.create({
+      organizationId,
+      customerId: customer.id,
+      title: customer.name,
+      status: "confirmed",
+      startsAt,
+      endsAt,
+      returnable: rows.some((row) => row.rentalMode !== "hourly"),
+      subtotal: total - vat,
+      vat,
+      total,
+      vatRatePercent: rows.every((row) => row.vatClass === "exempt") ? 0 : STANDARD_VAT_PERCENT,
+      internalNote: body.internalNote,
+      lines,
+    });
 
     const email = customer.email;
     if (body.sendConfirmation && email) {
-      setImmediate(() => void this.mail.sendBookingConfirmation(email, product.name, startsAt));
+      const products = productSummary(
+        rows.map((row) => ({ quantity: row.quantity, product: { name: row.name } })),
+      );
+      setImmediate(() => void this.mail.sendBookingConfirmation(email, products, startsAt));
     }
     return { id };
   }
 
-  /** Add-ons must be ones the product offers. */
-  private priced(product: PricedProduct, body: BookingQuoteBody): BookingQuote {
-    const addons = product.addons.map((link) => link.addon);
-    const chosen = addons.filter((addon) => body.addonIds.includes(addon.id));
-    if (chosen.length !== new Set(body.addonIds).size) {
-      throw new BadRequestException("addon_not_offered");
-    }
-    const minutes = (Date.parse(body.endsAt) - Date.parse(body.startsAt)) / MINUTE_MS;
-    return quoteBooking(product, chosen, minutes);
+  async detail(organizationId: string, id: string): Promise<BookingDetailDto> {
+    const row = await this.bookingsRepository.detail(organizationId, id);
+    if (!row) throw new NotFoundException("booking_not_found");
+    return bookingDetail(row);
   }
 
-  private suggestions(
-    own: DayRow[],
-    groups: DayRow[][],
-    start: number,
-    end: number,
-    padding: Padding,
-  ): AvailabilitySuggestion[] {
-    const [first] = own;
-    if (!first) return [];
-    const length = end - start;
-    const step = BOOKING_SLOT_MINUTES * MINUTE_MS;
-    const suggestions: AvailabilitySuggestion[] = [];
+  /** A linked calendar event is cancelled in its calendar; an invoiced booking stays. */
+  async cancel(organizationId: string, id: string): Promise<void> {
+    const row = await this.bookingsRepository.detail(organizationId, id);
+    if (!row) throw new NotFoundException("booking_not_found");
+    if (row.status === "linked") throw new BadRequestException("booking_linked");
+    if (row.invoiceId) throw new ConflictException("booking_invoiced");
 
-    for (
-      let slot = first.workStart.getTime();
-      slot + length <= first.workEnd.getTime() && suggestions.length < SAME_RESOURCE_SUGGESTIONS;
-      slot += step
-    ) {
-      if (slot !== start && check(own, padded(slot, slot + length, padding)).free) {
-        suggestions.push(suggestion(first, slot, slot + length));
-      }
-    }
-
-    for (const group of groups) {
-      const [other] = group;
-      if (other && other.resourceId !== first.resourceId) {
-        if (check(group, padded(start, end, padding)).free) {
-          suggestions.push(suggestion(other, start, end));
-        }
-      }
-    }
-    return suggestions;
+    const cancelled = await this.bookingsRepository.cancel(row.id, row.customerId);
+    if (!cancelled) throw new ConflictException("booking_changed");
   }
-}
 
-function suggestion(row: DayRow, startsAt: number, endsAt: number): AvailabilitySuggestion {
-  return {
-    resourceId: row.resourceId,
-    resourceName: row.resourceName,
-    startsAt: new Date(startsAt).toISOString(),
-    endsAt: new Date(endsAt).toISOString(),
-  };
+  /** Only a rental that has been handed out can come back, and only once. */
+  async markReturned(organizationId: string, id: string): Promise<void> {
+    const row = await this.bookingsRepository.detail(organizationId, id);
+    if (!row) throw new NotFoundException("booking_not_found");
+    if (!row.returnable) throw new BadRequestException("booking_not_returnable");
+    if (row.startsAt > new Date()) throw new BadRequestException("booking_not_started");
+    if (row.returnedAt) throw new ConflictException("booking_returned");
+
+    const returned = await this.bookingsRepository.markReturned(row.id);
+    if (!returned) throw new ConflictException("booking_changed");
+  }
+
+  /** Every line's product must be the organization's. */
+  private async quoted(organizationId: string, body: BookingQuoteBody): Promise<QuoteRow[]> {
+    const rows = await this.bookingsRepository.quote(organizationId, body.lines);
+    if (rows.length !== body.lines.length) throw new NotFoundException("product_not_found");
+    return rows;
+  }
 }
