@@ -140,8 +140,8 @@ describe("customers", () => {
     await create(JENS);
 
     expect((await get("/customers/options")).json()).toMatchObject([
-      { name: "Jens Madsen", email: "jens@madsen.dk" },
-      { name: "Nordlys ApS" },
+      { name: "Jens Madsen", email: "jens@madsen.dk", bookingCount: 0 },
+      { name: "Nordlys ApS", bookingCount: 0 },
     ]);
   });
 });

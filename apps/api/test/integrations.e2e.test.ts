@@ -2,6 +2,7 @@ import type { NestFastifyApplication } from "@nestjs/platform-fastify";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { PrismaService } from "../src/infra/prisma.service.js";
 import { addMember } from "./support/add-member.js";
+import { createBooking } from "./support/create-booking.js";
 import { createCustomer } from "./support/create-customer.js";
 import { createProduct } from "./support/create-product.js";
 import { resetDb } from "./support/reset-db.js";
@@ -260,16 +261,11 @@ describe("integrations", () => {
     async function draftInvoice(): Promise<string> {
       const room = await createProduct(app, account);
       customerId = await createCustomer(app, account);
-      const booking = await request("POST", "/bookings", {
+      const booking = await createBooking(app, account, {
         productId: room.id,
-        resourceId: room.resourceId,
         customerId,
         startsAt: "2026-03-10T09:00:00+01:00",
         endsAt: "2026-03-10T11:00:00+01:00",
-        participants: 4,
-        addonIds: [],
-        internalNote: "",
-        sendConfirmation: false,
       });
       const ready = await request("GET", `/invoices/ready-bookings?customerId=${customerId}`);
       const draft = await request("POST", "/invoices", {
