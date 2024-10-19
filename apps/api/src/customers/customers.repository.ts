@@ -11,7 +11,10 @@ export type ParsedCustomerQuery = z.output<typeof CustomerQuery>;
 const UPCOMING_BOOKINGS = 5;
 
 const UPCOMING_INCLUDE = {
-  resource: { select: { name: true } },
+  lines: {
+    orderBy: { position: "asc" },
+    select: { quantity: true, product: { select: { name: true } } },
+  },
 } satisfies Prisma.BookingInclude;
 
 export type UpcomingBooking = Prisma.BookingGetPayload<{ include: typeof UPCOMING_INCLUDE }>;
@@ -56,7 +59,7 @@ export class CustomersRepository {
     return this.prisma.customer.findMany({
       where: { organizationId },
       orderBy: { name: "asc" },
-      select: { id: true, name: true, email: true },
+      select: { id: true, name: true, email: true, phone: true, bookingCount: true },
     });
   }
 

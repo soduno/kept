@@ -9,6 +9,7 @@ import type {
 } from "@kept/contracts";
 import type { Customer } from "@kept/db";
 import { Injectable, NotFoundException } from "@nestjs/common";
+import { productSummary } from "../bookings/product-summary.js";
 import { startOfYear, toIsoDate } from "../common/iso-date.js";
 import { toPage } from "../common/to-page.js";
 import { CustomersRepository, type ParsedCustomerQuery } from "./customers.repository.js";
@@ -79,7 +80,7 @@ export class CustomersService {
       upcomingBookings: upcoming.map((booking) => ({
         id: booking.id,
         title: booking.title,
-        resourceName: booking.resource.name,
+        products: productSummary(booking.lines),
         startsAt: booking.startsAt.toISOString(),
       })),
       openInvoicesTotal: customer.openInvoicesTotal,
