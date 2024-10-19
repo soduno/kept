@@ -230,7 +230,10 @@ export class InvoicesRepository {
         subtotal: true,
         total: true,
         vatRatePercent: true,
-        resource: { select: { name: true } },
+        lines: {
+          orderBy: { position: "asc" },
+          select: { quantity: true, product: { select: { name: true } } },
+        },
       },
     });
   }

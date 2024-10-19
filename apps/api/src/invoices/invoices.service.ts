@@ -28,6 +28,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { STANDARD_VAT_PERCENT } from "../bookings/bookings.constants.js";
+import { productSummary } from "../bookings/product-summary.js";
 import { fromIsoDate, toIsoDate } from "../common/iso-date.js";
 import { toPage } from "../common/to-page.js";
 import { isConnectable } from "../integrations/accounting-adapters.js";
@@ -181,24 +182,27 @@ export class InvoicesService {
       query.customerId,
       query.invoiceId ?? null,
     );
-    return bookings.map((booking) => ({
-      id: booking.id,
-      title: booking.title,
-      resourceName: booking.resource.name,
-      startsAt: booking.startsAt.toISOString(),
-      endsAt: booking.endsAt.toISOString(),
-      total: booking.total,
-      lines: [
-        {
-          bookingId: booking.id,
-          description: `${booking.resource.name} · ${BOOKING_TIME.format(booking.startsAt)}`,
-          quantity: 1,
-          unit: "stk.",
-          unitPrice: booking.subtotal,
-          vatRatePercent: vatRate(booking.vatRatePercent),
-        },
-      ],
-    }));
+    return bookings.map((booking) => {
+      const products = productSummary(booking.lines);
+      return {
+        id: booking.id,
+        title: booking.title,
+        products,
+        startsAt: booking.startsAt.toISOString(),
+        endsAt: booking.endsAt.toISOString(),
+        total: booking.total,
+        lines: [
+          {
+            bookingId: booking.id,
+            description: `${products} · ${BOOKING_TIME.format(booking.startsAt)}`,
+            quantity: 1,
+            unit: "stk.",
+            unitPrice: booking.subtotal,
+            vatRatePercent: vatRate(booking.vatRatePercent),
+          },
+        ],
+      };
+    });
   }
 
   async get(organizationId: string, id: string): Promise<InvoiceDto> {
