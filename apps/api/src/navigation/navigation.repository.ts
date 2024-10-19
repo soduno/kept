@@ -39,11 +39,18 @@ export class NavigationRepository {
         (
           SELECT json_build_object(
             'title', b.title,
-            'resourceName', r.name,
+            'products', (
+              SELECT string_agg(
+                CASE WHEN l.quantity > 1 THEN l.quantity || ' × ' || p.name ELSE p.name END,
+                ', ' ORDER BY l.position
+              )
+              FROM booking_lines l
+              JOIN products p ON p.id = l.product_id
+              WHERE l.booking_id = b.id
+            ),
             'startsAt', to_char(b.starts_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
           )
           FROM bookings b
-          JOIN resources r ON r.id = b.resource_id
           WHERE b.organization_id = ${organizationId}::uuid
             AND b.starts_at > now()
             AND b.status <> 'cancelled'

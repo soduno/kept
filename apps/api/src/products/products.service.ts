@@ -95,6 +95,7 @@ export class ProductsService {
       attributes,
       prices: body.prices,
       vatClass: body.vatClass,
+      stock: body.stock,
       status: body.status,
       showInOnlineBooking: body.showInOnlineBooking,
       tags: body.tags,
@@ -111,16 +112,16 @@ export class ProductsService {
 
   async options(organizationId: string): Promise<ProductOption[]> {
     const products = await this.productsRepository.options(organizationId);
-    return products.map((product) => ({
-      id: product.id,
-      name: product.name,
-      resourceIds: product.resources.map((link) => link.resourceId),
-      addons: product.addons.map(({ addon }) => ({
-        id: addon.id,
-        name: addon.name,
-        price: basePrice(storedPrices(addon.prices))?.price ?? 0,
-      })),
-    }));
+    return products.map((product) => {
+      const base = basePrice(storedPrices(product.prices));
+      return {
+        id: product.id,
+        name: product.name,
+        typeName: product.resourceType.name,
+        stock: product.stock,
+        price: base && { unit: base.unit, amount: base.price },
+      };
+    });
   }
 
   /** Priced products at their shortest unit. Product prices include VAT; invoice lines don't. */

@@ -16,6 +16,7 @@ export interface NewProduct {
   attributes: AttributeValues;
   prices: ProductPrices;
   vatClass: VatClass;
+  stock: number;
   status: ProductStatus;
   showInOnlineBooking: boolean;
   tags: string[];
@@ -85,7 +86,7 @@ export class ProductsRepository {
     return taken?.key ?? null;
   }
 
-  /** Non-draft products by name, each with its resources and add-ons in their order. */
+  /** Non-draft products by name, with their type, stock and prices. */
   options(organizationId: string) {
     return this.prisma.product.findMany({
       where: { organizationId, status: { not: "draft" } },
@@ -93,11 +94,9 @@ export class ProductsRepository {
       select: {
         id: true,
         name: true,
-        resources: { orderBy: { position: "asc" }, select: { resourceId: true } },
-        addons: {
-          orderBy: { position: "asc" },
-          select: { addon: { select: { id: true, name: true, prices: true } } },
-        },
+        stock: true,
+        prices: true,
+        resourceType: { select: { name: true } },
       },
     });
   }
