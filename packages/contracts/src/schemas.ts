@@ -637,7 +637,8 @@ export interface CustomerListItemDto {
 export interface CustomerBookingDto {
   id: string;
   title: string;
-  resourceName: string;
+  /** What the booking holds: "MacBook Pro 14", 2 × Projektor Epson". */
+  products: string;
   startsAt: IsoDateTime;
 }
 
@@ -700,6 +701,8 @@ export interface CustomerOption {
   id: string;
   name: string;
   email: string;
+  phone: string | null;
+  bookingCount: number;
 }
 
 // --- organization
@@ -757,6 +760,7 @@ export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 export const PRODUCT_TAG_MAX = 40;
 export const PRODUCT_TAGS_MAX = 20;
 export const CATEGORY_NAME_MAX = 60;
+export const PRODUCT_STOCK_MAX = 100_000;
 
 /** A product's standard prices in øre including VAT, one per price unit its type offers. */
 export const ProductPricesSchema = z.partialRecord(z.enum(PRICE_UNITS), MoneyAmount);
@@ -765,15 +769,16 @@ export type ProductPrices = z.infer<typeof ProductPricesSchema>;
 /**
  * POST /products. Everything that describes the product comes from its resource type:
  * `attributes` are checked against the type's fields (kind, required, unique) and `prices`
- * may only use the type's price units. The product is booked through a resource of its own,
- * created with it. 422 "integration_not_connected" when `accountingProviders` names a system
- * the company hasn't connected; 409 "attribute_not_unique" when a unique field's value is taken.
+ * may only use the type's price units. `stock` is how many can be out at once. 422
+ * "integration_not_connected" when `accountingProviders` names a system the company hasn't
+ * connected; 409 "attribute_not_unique" when a unique field's value is taken.
  */
 export const CreateProductBody = z.object({
   resourceTypeId: z.uuid(),
   attributes: z.record(z.string(), z.unknown()),
   prices: ProductPricesSchema,
   vatClass: z.enum(VAT_CLASSES),
+  stock: z.number().int().min(0).max(PRODUCT_STOCK_MAX),
   status: z.enum(PRODUCT_STATUSES),
   showInOnlineBooking: z.boolean(),
   tags: z.array(z.string().trim().min(1).max(PRODUCT_TAG_MAX)).max(PRODUCT_TAGS_MAX),
@@ -787,19 +792,14 @@ export interface ProductDto {
   resourceId: string;
 }
 
-export interface ProductAddon {
-  id: string;
-  name: string;
-  price: Money;
-}
-
-/** GET /products/options: bookable products with their add-ons, for the new booking form. */
+/** GET /products/options: bookable products, for the new booking form. */
 export interface ProductOption {
   id: string;
   name: string;
-  /** The resources the product can be booked on; empty means any. */
-  resourceIds: string[];
-  addons: ProductAddon[];
+  typeName: string;
+  stock: number;
+  /** The price in its shortest unit, "195 kr. pr. dag"; null when the product has no price. */
+  price: { unit: PriceUnit; amount: Money } | null;
 }
 
 /** GET /product-categories. */
@@ -817,8 +817,8 @@ export type CreateProductCategoryBody = z.infer<typeof CreateProductCategoryBody
 // --- bookings
 
 /**
- * `linked` bookings come from a connected calendar; they are shown on the timeline but are
- * not held by the overlap constraint, which is how a collision can exist at all.
+ * `linked` bookings come from a connected calendar; they are shown in the overview but don't
+ * take any stock when a booking is made, which is how a collision can exist at all.
  */
 export const BOOKING_STATUSES = [
   "confirmed",
@@ -829,54 +829,80 @@ export const BOOKING_STATUSES = [
 ] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
-/** Bookings are shown and suggested in this zone until organizations have one of their own. */
+/** Bookings are shown in this zone until organizations have one of their own. */
 export const BOOKING_TIME_ZONE = "Europe/Copenhagen";
-/** The working day the timeline, occupancy and suggestions cover. */
-export const WORKDAY_START_HOUR = 8;
-export const WORKDAY_END_HOUR = 18;
-/** Bookings start and end on the half hour. */
-export const BOOKING_SLOT_MINUTES = 30;
 
 export const BOOKING_NOTE_MAX = 2000;
-export const BOOKING_PARTICIPANTS_MAX = 10_000;
-export const BOOKING_ADDONS_MAX = 20;
+export const BOOKING_LINES_MAX = 50;
+export const BOOKING_QUANTITY_MAX = 10_000;
 
-/** GET /bookings/day. */
-export const BookingDayQuery = z.object({ date: IsoDateSchema });
-export type BookingDayQuery = z.input<typeof BookingDayQuery>;
+/** The longest period the overview shows at once. */
+export const BOOKING_PERIOD_DAYS_MAX = 62;
 
-export interface TimelineBooking {
-  id: string;
-  title: string;
+function periodDays(period: { from: string; to: string }): number {
+  return (Date.parse(period.to) - Date.parse(period.from)) / MS_PER_DAY + 1;
+}
+
+/** GET /bookings/period: `from` and `to` are both included. */
+export const BookingPeriodQuery = z
+  .object({ from: IsoDateSchema, to: IsoDateSchema })
+  .refine((period) => periodDays(period) >= 1, { path: ["to"], message: "ends_before_start" })
+  .refine((period) => periodDays(period) <= BOOKING_PERIOD_DAYS_MAX, {
+    path: ["to"],
+    message: "period_too_long",
+  });
+export type BookingPeriodQuery = z.input<typeof BookingPeriodQuery>;
+
+/** One line of a booking: the product, how many and for when. */
+export interface BookingProduct {
+  name: string;
+  typeName: string;
+  quantity: number;
   startsAt: IsoDateTime;
   endsAt: IsoDateTime;
-  status: BookingStatus;
+  /** At some moment of the line, more units are out than the product has in stock. */
   conflict: boolean;
 }
 
-export interface TimelineResource {
+export interface PeriodBooking {
   id: string;
-  name: string;
-  subtitle: string;
-  bookings: TimelineBooking[];
-}
-
-export interface BookingConflict {
-  resourceId: string;
-  resourceName: string;
+  /** Null for a linked calendar event. */
+  number: number | null;
+  /** The customer's name, or a linked event's title. */
+  title: string;
+  status: BookingStatus;
+  /** The span of its lines: the first hand-out to the last return. */
   startsAt: IsoDateTime;
   endsAt: IsoDateTime;
-  bookingTitle: string;
-  overlapsTitle: string;
+  products: BookingProduct[];
+  /** One of its lines collides. */
+  conflict: boolean;
+  /** A rental whose end has passed without the resource coming back. */
+  overdue: boolean;
 }
 
-export interface BookingDay {
-  date: IsoDate;
-  bookingCount: number;
-  occupancyPercent: number;
-  readyToInvoiceCount: number;
-  resources: TimelineResource[];
-  conflicts: BookingConflict[];
+/**
+ * The bookings that overlap the period, by when they start, and overdue rentals wherever they
+ * started: the overview shows those on today.
+ */
+export interface BookingPeriod {
+  from: IsoDate;
+  to: IsoDate;
+  bookings: PeriodBooking[];
+}
+
+export type TodayBooking = PeriodBooking;
+
+/**
+ * GET /bookings/today: the overview's three cards. A hand-out or return holds only the lines
+ * that go out or come back at its `startsAt` or `endsAt`; a booking whose lines move at several
+ * times today is there once for each.
+ */
+export interface BookingToday {
+  handOuts: TodayBooking[];
+  returns: TodayBooking[];
+  /** Overdue rentals, then upcoming bookings that collide with another. */
+  attention: TodayBooking[];
 }
 
 const TimeRange = {
@@ -890,40 +916,23 @@ function endsAfterStart(range: { startsAt: string; endsAt: string }): boolean {
 
 const endsAfterStartIssue = { path: ["endsAt"], message: "ends_before_start" };
 
+/** A product, how many and for when; a booking has one or more. */
+export const BookingLineBody = z
+  .object({
+    productId: z.uuid(),
+    quantity: z.number().int().min(1).max(BOOKING_QUANTITY_MAX),
+    ...TimeRange,
+  })
+  .refine(endsAfterStart, endsAfterStartIssue);
+export type BookingLineBody = z.infer<typeof BookingLineBody>;
+
+const BookingLines = z.array(BookingLineBody).min(1).max(BOOKING_LINES_MAX);
+
 /**
- * GET /bookings/availability. The type's turnaround counts too, so "ledig" means the booking
- * can be created.
+ * POST /bookings/quote: the price and availability of each line before the booking is made.
+ * Availability counts the type's turnaround, so a line with room can be booked.
  */
-export const AvailabilityQuery = z
-  .object({ resourceId: z.uuid(), ...TimeRange })
-  .refine(endsAfterStart, endsAfterStartIssue);
-export type AvailabilityQuery = z.input<typeof AvailabilityQuery>;
-
-export interface AvailabilitySuggestion {
-  resourceId: string;
-  resourceName: string;
-  startsAt: IsoDateTime;
-  endsAt: IsoDateTime;
-}
-
-export interface Availability {
-  available: boolean;
-  conflicts: TimelineBooking[];
-  suggestions: AvailabilitySuggestion[];
-}
-
-const BookingQuoteFields = {
-  productId: z.uuid(),
-  resourceId: z.uuid(),
-  ...TimeRange,
-  participants: z.number().int().min(1).max(BOOKING_PARTICIPANTS_MAX),
-  addonIds: z.array(z.uuid()).max(BOOKING_ADDONS_MAX),
-};
-
-/** POST /bookings/quote: the price of a booking before it is made. */
-export const BookingQuoteBody = z
-  .object(BookingQuoteFields)
-  .refine(endsAfterStart, endsAfterStartIssue);
+export const BookingQuoteBody = z.object({ lines: BookingLines });
 export type BookingQuoteBody = z.infer<typeof BookingQuoteBody>;
 
 export interface QuoteLine {
@@ -931,29 +940,60 @@ export interface QuoteLine {
   amount: Money;
 }
 
+export interface BookingQuoteLine {
+  /** "MacBook Pro 14" · 2 stk. × 3 dage × 195 kr.", with its amount for the quantity. */
+  price: QuoteLine;
+  stock: number;
+  /** The fewest units free at any moment of the line, before this booking takes any. */
+  available: number;
+  /** When too few are free: the booking that holds them, and when they are all back. */
+  busy: { title: string; endsAt: IsoDateTime; freeFrom: IsoDateTime } | null;
+  /** Another product of the same type with room for the line, when this one has none. */
+  alternative: { id: string; name: string } | null;
+}
+
 export interface BookingQuote {
-  lines: QuoteLine[];
-  vatRatePercent: number;
+  lines: BookingQuoteLine[];
   vat: Money;
   total: Money;
 }
 
 /**
- * POST /bookings. 409 "booking_overlap" when the resource is taken; 400 "rental_too_short" when
- * a type rented by the day or lent out is booked for less than its minimum days.
+ * POST /bookings. 409 "booking_overlap" with the `line` index when a product hasn't enough
+ * units free; 400 "rental_too_short" when a type rented by the day or lent out is booked for
+ * less than its minimum days.
  */
-export const CreateBookingBody = z
-  .object({
-    ...BookingQuoteFields,
-    customerId: z.uuid(),
-    internalNote: z.string().trim().max(BOOKING_NOTE_MAX),
-    sendConfirmation: z.boolean(),
-  })
-  .refine(endsAfterStart, endsAfterStartIssue);
+export const CreateBookingBody = z.object({
+  customerId: z.uuid(),
+  lines: BookingLines,
+  internalNote: z.string().trim().max(BOOKING_NOTE_MAX),
+  sendConfirmation: z.boolean(),
+});
 export type CreateBookingBody = z.infer<typeof CreateBookingBody>;
 
 export interface BookingDto {
   id: string;
+}
+
+/** GET /bookings/:id. */
+export interface BookingDetailDto {
+  id: string;
+  /** Null for a linked calendar event. */
+  number: number | null;
+  title: string;
+  status: BookingStatus;
+  startsAt: IsoDateTime;
+  endsAt: IsoDateTime;
+  /** A daily or loan rental, handed out and returned. */
+  returnable: boolean;
+  returnedAt: IsoDateTime | null;
+  overdue: boolean;
+  total: Money;
+  internalNote: string;
+  invoiceId: string | null;
+  products: BookingProduct[];
+  /** Null for a linked calendar event. */
+  customer: { id: string; name: string; email: string | null; phone: string | null } | null;
 }
 
 // --- invoices
@@ -1147,7 +1187,8 @@ export type InvoiceBookingsQuery = z.input<typeof InvoiceBookingsQuery>;
 export interface InvoiceBookingDto {
   id: string;
   title: string;
-  resourceName: string;
+  /** What the booking holds: "MacBook Pro 14", 2 × Projektor Epson". */
+  products: string;
   startsAt: IsoDateTime;
   endsAt: IsoDateTime;
   /** Incl. VAT. */
@@ -1252,7 +1293,8 @@ export type SendInvoiceBody = z.infer<typeof SendInvoiceBody>;
 
 export interface NextBookingDto {
   title: string;
-  resourceName: string;
+  /** What the booking holds: "MacBook Pro 14", 2 × Projektor Epson". */
+  products: string;
   startsAt: IsoDateTime;
 }
 
