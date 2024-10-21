@@ -8,6 +8,7 @@ export const MEETING_ROOM_PRODUCT: Omit<CreateProductBody, "resourceTypeId"> = {
   attributes: { navn: "Mødelokale" },
   prices: { hour: 45_000 },
   vatClass: "standard",
+  stock: 1,
   status: "published",
   showInOnlineBooking: true,
   tags: [],
