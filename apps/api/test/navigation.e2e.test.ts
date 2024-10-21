@@ -1,6 +1,7 @@
 import { BOOKING_TIME_ZONE } from "@kept/contracts";
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { createBooking } from "./support/create-booking.js";
 import { createCustomer } from "./support/create-customer.js";
 import { createProduct } from "./support/create-product.js";
 import { resetDb } from "./support/reset-db.js";
@@ -59,21 +60,11 @@ describe("navigation", () => {
     ];
     for (const booking of bookings) {
       const room = await createProduct(app, account, { attributes: { navn: booking.resource } });
-      const response = await app.inject({
-        method: "POST",
-        url: "/bookings",
-        headers: account.headers,
-        payload: {
-          productId: room.id,
-          resourceId: room.resourceId,
-          customerId,
-          startsAt: booking.startsAt,
-          endsAt: booking.endsAt,
-          participants: 2,
-          addonIds: [],
-          internalNote: "",
-          sendConfirmation: false,
-        },
+      const response = await createBooking(app, account, {
+        productId: room.id,
+        customerId,
+        startsAt: booking.startsAt,
+        endsAt: booking.endsAt,
       });
       expect(response.statusCode).toBe(201);
     }
@@ -83,7 +74,7 @@ describe("navigation", () => {
     expect((await navigation()).json()).toEqual({
       bookingsToday: 1,
       invoicesReady: earlyTodayEnded ? 2 : 1,
-      nextBooking: { title: "Holm & Co", resourceName: "Lokale C", startsAt: nextStartsAt },
+      nextBooking: { title: "Holm & Co", products: "Lokale C", startsAt: nextStartsAt },
     });
   });
 });

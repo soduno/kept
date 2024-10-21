@@ -1,5 +1,6 @@
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { createBooking } from "./support/create-booking.js";
 import { createCustomer } from "./support/create-customer.js";
 import { createProduct } from "./support/create-product.js";
 import { resetDb } from "./support/reset-db.js";
@@ -26,16 +27,11 @@ describe("invoices", () => {
     account = await signUp(app);
     const room = await createProduct(app, account, { attributes: { navn: "Lokale A" } });
     customerId = await createCustomer(app, account);
-    const booking = await post("/bookings", {
+    const booking = await createBooking(app, account, {
       productId: room.id,
-      resourceId: room.resourceId,
       customerId,
       startsAt: `${PAST_DAY}T09:00:00+01:00`,
       endsAt: `${PAST_DAY}T11:00:00+01:00`,
-      participants: 4,
-      addonIds: [],
-      internalNote: "",
-      sendConfirmation: false,
     });
     bookingId = booking.json().id;
   });
@@ -78,7 +74,7 @@ describe("invoices", () => {
       {
         id: bookingId,
         title: "Holm & Co",
-        resourceName: "Lokale A",
+        products: "Lokale A",
         total: 90_000,
         lines: [{ bookingId, quantity: 1, unit: "stk.", unitPrice: 72_000, vatRatePercent: 25 }],
       },

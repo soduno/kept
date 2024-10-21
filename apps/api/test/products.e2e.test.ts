@@ -78,6 +78,7 @@ describe("products", () => {
       },
       prices: { two_weeks: 0 },
       vatClass: "standard",
+      stock: 2,
       status: "published",
       showInOnlineBooking: true,
       tags: ["roman"],
@@ -86,7 +87,7 @@ describe("products", () => {
     };
   }
 
-  it("creates a product named by its type's first text field, with a resource to book", async () => {
+  it("creates a product named by its type's first text field, with its stock and a resource", async () => {
     const created = await post("/products", dune());
     const types = (await get("/resource-types")).json();
     const resources = (await get(`/resources?resourceTypeId=${booksId}`)).json();
@@ -94,7 +95,13 @@ describe("products", () => {
     expect(created.statusCode).toBe(201);
     expect(created.json()).toEqual({ id: expect.any(String), resourceId: expect.any(String) });
     expect((await get("/products/options")).json()).toEqual([
-      { id: created.json().id, name: "Klit", resourceIds: [created.json().resourceId], addons: [] },
+      {
+        id: created.json().id,
+        name: "Klit",
+        typeName: "Bøger",
+        stock: 2,
+        price: { unit: "two_weeks", amount: 0 },
+      },
     ]);
     expect(types).toMatchObject([{ name: "Bøger", resourceCount: 1, priceUnits: ["two_weeks"] }]);
     expect(resources.items).toMatchObject([{ id: created.json().resourceId, name: "Klit" }]);
@@ -104,6 +111,14 @@ describe("products", () => {
     await post("/products", dune({ status: "draft" }));
 
     expect((await get("/products/options")).json()).toEqual([]);
+  });
+
+  it("refuses a negative or broken stock", async () => {
+    const negative = await post("/products", dune({ stock: -1 }));
+    const fraction = await post("/products", dune({ stock: 1.5 }));
+
+    expect(negative.statusCode).toBe(400);
+    expect(fraction.statusCode).toBe(400);
   });
 
   it("checks the values against the type's fields", async () => {
