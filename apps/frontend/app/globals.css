@@ -36,6 +36,7 @@
   --color-step-idle: #f3f3ef;
   --color-step-idle-icon: #8a8d93;
   --color-step-idle-caption: #6b6f76;
+  --color-card-hover: #f7fbfa;
 
   --color-rail: #101615;
   --color-rail-fg: #c9d6d2;
@@ -56,8 +57,10 @@
   --color-plan-busy: #d9d9d3;
   --color-info-soft: #e4ecfb;
   --color-info-ink: #1d3f8a;
+  --color-info-line: #b5c8f0;
   --color-notice-soft: #fbf0d9;
   --color-notice-ink: #6b4100;
+  --color-notice-line: #e8cf9a;
   --color-warning-row: #fff8f3;
   --color-warning-grid: #f3e6dc;
   --color-warning-soft: #fdede3;
@@ -80,6 +83,10 @@
   --color-avatar-rose: #f3dcdc;
   --color-avatar-sage: #e1ebd9;
   --color-danger: #a3360a;
+  --color-scrim: rgb(22 24 29 / 0.32);
+
+  --shadow-drawer: -16px 0 48px rgb(22 24 29 / 0.18);
+  --shadow-popover: 0 12px 32px rgb(22 24 29 / 0.14);
 
   --color-provider-dinero: #1f5ea8;
   --color-provider-economic: #2e2e33;
@@ -89,8 +96,6 @@
   --color-provider-stripe: #4b47b8;
   --color-provider-google: #2c6a3f;
   --color-provider-outlook: #0f5ca8;
-  --color-provider-gmail: #ea4335;
-  --color-provider-outlook-mail: #0f6cbd;
 }
 
 @layer base {
