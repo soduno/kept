@@ -49,6 +49,8 @@ model Organization {
   /// The last invoice number handed out this year; bumped in the transaction that drafts one.
   invoiceSequence     Int          @default(0) @map("invoice_sequence")
   invoiceSequenceYear Int?         @map("invoice_sequence_year")
+  /// The last booking number handed out; bumped in the transaction that creates a booking.
+  bookingSequence     Int          @default(0) @map("booking_sequence")
   /// Denormalized: kept in the transaction that creates a customer.
   customerCount       Int          @default(0) @map("customer_count")
   /// Denormalized invoice counters, kept in the transactions that draft and issue invoices.
@@ -232,7 +234,6 @@ model Resource {
   organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   resourceType ResourceType      @relation(fields: [resourceTypeId], references: [id], onDelete: NoAction)
   products     ProductResource[]
-  bookings     Booking[]
 
   @@index([organizationId, resourceTypeId, id(sort: Desc)])
   /// Filtering on attribute values (`attributes @> {...}`).
@@ -270,6 +271,8 @@ model Product {
   /// ProductPrices from @kept/contracts: øre including VAT, keyed by price unit.
   prices              Json          @default("{}") @db.JsonB
   vatClass            VatClass      @default(standard) @map("vat_class")
+  /// How many can be out at once; a booking line is refused when its period would need more.
+  stock               Int           @default(1)
   status              ProductStatus @default(draft)
   showInOnlineBooking Boolean       @default(true) @map("show_in_online_booking")
   tags                String[]      @default([])
@@ -288,7 +291,7 @@ model Product {
   categories   ProductCategoryLink[]
   addons       ProductAddon[]        @relation("ProductAddons")
   addonOf      ProductAddon[]        @relation("AddonProducts")
-  bookings     Booking[]
+  bookingLines BookingLine[]
 
   @@index([organizationId, id(sort: Desc)])
   @@index([resourceTypeId])
@@ -421,52 +424,74 @@ enum BookingStatus {
   @@map("booking_status")
 }
 
-/// Bookings are inserted with raw SQL (the `blocked` range has no Prisma type), so the
-/// overlap constraint, not a check-then-insert, decides whether a resource is free.
+/// A customer's order of one or more products, each line with its own period and quantity.
 model Booking {
-  id             String                   @id @default(uuid(7)) @db.Uuid
-  organizationId String                   @map("organization_id") @db.Uuid
-  resourceId     String                   @map("resource_id") @db.Uuid
-  productId      String?                  @map("product_id") @db.Uuid
+  id             String        @id @default(uuid(7)) @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
   /// Null for linked calendar events.
-  customerId     String?                  @map("customer_id") @db.Uuid
-  invoiceId      String?                  @map("invoice_id") @db.Uuid
+  customerId     String?       @map("customer_id") @db.Uuid
+  invoiceId      String?       @map("invoice_id") @db.Uuid
+  /// "#1033": counts up per organization. Null for linked calendar events.
+  number         Int?
   title          String
-  status         BookingStatus            @default(confirmed)
-  startsAt       DateTime                 @map("starts_at") @db.Timestamptz(3)
-  endsAt         DateTime                 @map("ends_at") @db.Timestamptz(3)
-  /// [starts_at - buffer before, ends_at + buffer after + turnaround): what the resource is busy for.
-  blocked        Unsupported("tstzrange")
-  /// True when the resource is a unique unit; only those are held by the exclusion constraint.
-  /// Stock resources are checked against their quantity under a row lock instead.
-  exclusive      Boolean                  @default(true)
-  units          Int                      @default(1)
-  participants   Int                      @default(1)
-  /// QuoteLine[] as priced when booked; invoices copy from here.
-  priceLines     Json                     @default("[]") @map("price_lines") @db.JsonB
-  subtotal       Int                      @default(0)
-  vat            Int                      @default(0)
-  total          Int                      @default(0)
-  vatRatePercent Int                      @default(25) @map("vat_rate_percent")
-  internalNote   String                   @default("") @map("internal_note")
+  status         BookingStatus @default(confirmed)
+  /// The span of its lines, from the first hand-out to the last return; written with the lines.
+  startsAt       DateTime      @map("starts_at") @db.Timestamptz(3)
+  endsAt         DateTime      @map("ends_at") @db.Timestamptz(3)
+  participants   Int           @default(1)
+  /// The lines' totals summed; invoices copy from here.
+  subtotal       Int           @default(0)
+  vat            Int           @default(0)
+  total          Int           @default(0)
+  vatRatePercent Int           @default(25) @map("vat_rate_percent")
+  internalNote   String        @default("") @map("internal_note")
   /// The event id in the calendar a linked booking comes from.
-  externalId     String?                  @map("external_id")
-  cancelledAt    DateTime?                @map("cancelled_at") @db.Timestamptz(3)
-  createdAt      DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+  externalId     String?       @map("external_id")
+  cancelledAt    DateTime?     @map("cancelled_at") @db.Timestamptz(3)
+  /// True when a line is a daily or loan rental: it is handed out and has to come back.
+  /// One whose end has passed without `returnedAt` is overdue.
+  returnable     Boolean       @default(false)
+  returnedAt     DateTime?     @map("returned_at") @db.Timestamptz(3)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  resource     Resource     @relation(fields: [resourceId], references: [id], onDelete: NoAction)
-  product      Product?     @relation(fields: [productId], references: [id], onDelete: SetNull)
-  customer     Customer?    @relation(fields: [customerId], references: [id], onDelete: NoAction)
-  invoice      Invoice?     @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  customer     Customer?     @relation(fields: [customerId], references: [id], onDelete: NoAction)
+  invoice      Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  lines        BookingLine[]
 
   /// The day view: an organization's bookings starting before the day ends.
   @@index([organizationId, startsAt])
   /// A customer's upcoming bookings.
   @@index([customerId, startsAt])
   @@index([invoiceId])
+  @@unique([organizationId, number])
   @@map("bookings")
+}
+
+/// Lines are inserted with raw SQL (the `blocked` range has no Prisma type). Whether a product
+/// has room is counted against its stock under a row lock on the product.
+model BookingLine {
+  id         String                   @id @default(uuid(7)) @db.Uuid
+  bookingId  String                   @map("booking_id") @db.Uuid
+  productId  String                   @map("product_id") @db.Uuid
+  position   Int                      @default(0)
+  quantity   Int                      @default(1)
+  startsAt   DateTime                 @map("starts_at") @db.Timestamptz(3)
+  endsAt     DateTime                 @map("ends_at") @db.Timestamptz(3)
+  /// [starts_at, ends_at + the type's turnaround): how long the units are away.
+  blocked    Unsupported("tstzrange")
+  /// QuoteLine[] as priced when booked.
+  priceLines Json                     @default("[]") @map("price_lines") @db.JsonB
+  total      Int                      @default(0)
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: NoAction)
+
+  @@index([bookingId, position])
+  /// Availability and collisions: a product's lines whose time away overlaps a range.
+  @@index([productId(ops: raw("gist_uuid_ops")), blocked], type: Gist, map: "booking_lines_product_blocked_idx")
+  @@map("booking_lines")
 }
 
 // ─── Invoices ────────────────────────────────────────────────────────────────

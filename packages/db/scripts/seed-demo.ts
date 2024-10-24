@@ -28,11 +28,9 @@ type BookingStatus = "confirmed" | "awaiting_payment" | "requested" | "cancelled
 
 interface SeededProduct {
   id: string;
-  resourceId: string;
   name: string;
   prices: Partial<Record<PriceUnit, number>>;
   vatClass: "standard" | "exempt";
-  participants: number;
 }
 
 interface SeededBooking {
@@ -190,6 +188,7 @@ async function removeDemo(tx: Tx, organizationId: string) {
     where: { organizationId, tags: { has: DEMO_TAG } },
     select: { id: true, resourceTypeId: true, resources: { select: { resourceId: true } } },
   });
+  const productIds = products.map((product) => product.id);
   const resourceIds = products.flatMap((product) =>
     product.resources.map((link) => link.resourceId),
   );
@@ -199,12 +198,12 @@ async function removeDemo(tx: Tx, organizationId: string) {
       organizationId,
       OR: [
         { externalId: { startsWith: DEMO_EXTERNAL_PREFIX } },
-        { resourceId: { in: resourceIds } },
+        { lines: { some: { productId: { in: productIds } } } },
         { customerId: { in: customerIds } },
       ],
     },
   });
-  await tx.product.deleteMany({ where: { id: { in: products.map((product) => product.id) } } });
+  await tx.product.deleteMany({ where: { id: { in: productIds } } });
   await tx.resource.deleteMany({ where: { id: { in: resourceIds } } });
   for (const product of products) {
     await tx.resourceType.update({
@@ -288,15 +287,7 @@ async function seedProducts(tx: Tx, organizationId: string, type: DemoType) {
       },
       select: { id: true },
     });
-    const capacity = product.values.kapacitet;
-    products.push({
-      id: created.id,
-      resourceId: resource.id,
-      name,
-      prices: product.prices,
-      vatClass: type.vatClass,
-      participants: typeof capacity === "number" ? Math.max(1, Math.ceil(capacity / 2)) : 1,
-    });
+    products.push({ id: created.id, name, prices: product.prices, vatClass: type.vatClass });
   }
   await tx.resourceType.update({
     where: { id: resourceTypeId },
@@ -305,33 +296,74 @@ async function seedProducts(tx: Tx, organizationId: string, type: DemoType) {
   return products;
 }
 
+/** One unit of the product for the booking, away until `blockedTo`. */
+async function insertLine(
+  tx: Tx,
+  bookingId: string,
+  productId: string,
+  startsAt: Date,
+  endsAt: Date,
+  blockedTo: Date,
+  price: { priceLines: { label: string; amount: number }[]; total: number },
+) {
+  await tx.$executeRaw`
+    INSERT INTO booking_lines (
+      id, booking_id, product_id, starts_at, ends_at, blocked, price_lines, total
+    ) VALUES (
+      ${uuidv7()}::uuid, ${bookingId}::uuid, ${productId}::uuid, ${startsAt}, ${endsAt},
+      tstzrange(${startsAt}, ${blockedTo}), ${JSON.stringify(price.priceLines)}::jsonb,
+      ${price.total}
+    )
+  `;
+}
+
 async function insertBooking(
   tx: Tx,
   organizationId: string,
   booking: SeededBooking,
-  turnaroundMinutes: number,
+  type: DemoType,
   externalId: string,
+  now: Date,
 ) {
   const minutes = (booking.endsAt.getTime() - booking.startsAt.getTime()) / 60_000;
   const priced = quote(booking.product, minutes);
-  const blockedTo = new Date(booking.endsAt.getTime() + turnaroundMinutes * 60_000);
+  const blockedTo = new Date(booking.endsAt.getTime() + type.turnaroundMinutes * 60_000);
   const cancelledAt = booking.status === "cancelled" ? booking.startsAt : null;
   const customer = DEMO_CUSTOMER_NAMES.get(booking.customerId) ?? "";
+  const returnable = type.rentalMode !== "hourly";
+  // Rentals that are over came back on time, so the demo starts with nothing overdue.
+  const returnedAt = returnable && booking.endsAt < now ? booking.endsAt : null;
 
   await tx.$executeRaw`
-    INSERT INTO bookings (
-      id, organization_id, resource_id, product_id, customer_id, title, status,
-      starts_at, ends_at, blocked, exclusive, participants, price_lines,
-      subtotal, vat, total, vat_rate_percent, external_id, cancelled_at, updated_at
-    ) VALUES (
-      ${booking.id}::uuid, ${organizationId}::uuid, ${booking.product.resourceId}::uuid,
-      ${booking.product.id}::uuid, ${booking.customerId}::uuid, ${customer},
-      ${booking.status}::booking_status, ${booking.startsAt}, ${booking.endsAt},
-      tstzrange(${booking.startsAt}, ${blockedTo}), true, ${booking.product.participants},
-      ${JSON.stringify(priced.lines)}::jsonb, ${priced.subtotal}, ${priced.vat}, ${priced.total},
-      ${priced.vatRatePercent}, ${externalId}, ${cancelledAt}, now()
+    WITH sequence AS (
+      UPDATE organizations
+      SET booking_sequence = greatest(booking_sequence, 1000) + 1
+      WHERE id = ${organizationId}::uuid
+      RETURNING booking_sequence
     )
+    INSERT INTO bookings (
+      id, organization_id, customer_id, number, title, status, starts_at, ends_at, returnable,
+      returned_at, subtotal, vat, total, vat_rate_percent, external_id, cancelled_at, updated_at
+    )
+    SELECT
+      ${booking.id}::uuid, ${organizationId}::uuid, ${booking.customerId}::uuid,
+      sequence.booking_sequence, ${customer}, ${booking.status}::booking_status,
+      ${booking.startsAt}, ${booking.endsAt}, ${returnable}, ${returnedAt}, ${priced.subtotal},
+      ${priced.vat}, ${priced.total}, ${priced.vatRatePercent}, ${externalId}, ${cancelledAt}, now()
+    FROM sequence
   `;
+  await insertLine(
+    tx,
+    booking.id,
+    booking.product.id,
+    booking.startsAt,
+    booking.endsAt,
+    blockedTo,
+    {
+      priceLines: priced.lines,
+      total: priced.total,
+    },
+  );
   booking.subtotal = priced.subtotal;
   booking.vatRatePercent = priced.vatRatePercent;
 }
@@ -379,8 +411,9 @@ async function seedBookings(
           tx,
           organizationId,
           booking,
-          type.turnaroundMinutes,
+          type,
           `${DEMO_EXTERNAL_PREFIX}${count}`,
+          now,
         );
         bookings.push(booking);
       }
@@ -389,18 +422,18 @@ async function seedBookings(
 
   const room = productsByType.get(DEMO_TYPES[0] as DemoType)?.[0];
   if (room) {
+    const id = uuidv7();
     const startsAt = at(0, LINKED_EVENT.from);
     const endsAt = at(0, LINKED_EVENT.to);
     await tx.$executeRaw`
       INSERT INTO bookings (
-        id, organization_id, resource_id, title, status, starts_at, ends_at, blocked,
-        exclusive, external_id, updated_at
+        id, organization_id, title, status, starts_at, ends_at, external_id, updated_at
       ) VALUES (
-        ${uuidv7()}::uuid, ${organizationId}::uuid, ${room.resourceId}::uuid, ${LINKED_EVENT.title},
-        'linked'::booking_status, ${startsAt}, ${endsAt}, tstzrange(${startsAt}, ${endsAt}),
-        true, ${`${DEMO_EXTERNAL_PREFIX}linked`}, now()
+        ${id}::uuid, ${organizationId}::uuid, ${LINKED_EVENT.title}, 'linked'::booking_status,
+        ${startsAt}, ${endsAt}, ${`${DEMO_EXTERNAL_PREFIX}linked`}, now()
       )
     `;
+    await insertLine(tx, id, room.id, startsAt, endsAt, endsAt, { priceLines: [], total: 0 });
   }
 
   for (const customerId of customerIds) {
