@@ -1,8 +1,7 @@
 "use client";
 
 import { AuthHeading } from "@/components/auth/auth-heading";
-import { AuthHeroIcon } from "@/components/auth/auth-hero-icon";
-import { PasswordResetSteps } from "@/components/auth/password-reset-steps";
+import { FlowStepper } from "@/components/auth/flow-stepper";
 import { PrimaryButton } from "@/components/auth/primary-button";
 import { TextButton } from "@/components/auth/text-button";
 import { TextField } from "@/components/auth/text-field";
@@ -28,8 +27,7 @@ export function ForgotPasswordFlow() {
 
   return (
     <>
-      <AuthHeroIcon name={step === 1 ? "key" : "mail"} />
-      <PasswordResetSteps steps={steps} label={stepsLabel} />
+      <FlowStepper steps={steps} label={stepsLabel} />
       {step === 1 ? (
         <form className="password_screen_step" onSubmit={submit}>
           <AuthHeading title="Glemt adgangskode?">

@@ -1,0 +1,177 @@
+$step-gap: 0.6s;
+$step-count: 3;
+
+.flow_stepper {
+  display: flex;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+
+  &_item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  &_track {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+  }
+
+  &_line {
+    flex: 1;
+    height: 2px;
+    overflow: hidden;
+    background: var(--color-divider);
+  }
+
+  &_fill {
+    display: block;
+    height: 100%;
+    background: var(--color-brand);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  &_circle {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    border: 1.5px solid var(--color-field-border);
+    border-radius: 50%;
+    color: var(--color-step-idle-icon);
+    background: var(--color-surface);
+  }
+
+  &_text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+    text-align: center;
+  }
+
+  &_caption {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-step-idle-caption);
+  }
+
+  &_name {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &_item[data-state="current"] &_circle {
+    border: 2px solid var(--color-brand);
+    color: var(--color-brand);
+    box-shadow: 0 0 0 5px var(--color-brand-tint);
+  }
+
+  &_item[data-state="done"] &_circle {
+    border-color: var(--color-brand);
+    color: var(--color-surface);
+    background: var(--color-brand);
+  }
+
+  &_item:not(:first-child):not([data-state="upcoming"]) &_line:first-child &_fill,
+  &_item[data-state="done"]:not(:last-child) &_line:last-child &_fill {
+    transform: scaleX(1);
+  }
+
+  &_item:first-child &_line:first-child,
+  &_item:last-child &_line:last-child {
+    background: transparent;
+  }
+
+  &_item:not([data-state="upcoming"]) &_caption {
+    color: var(--color-brand);
+  }
+
+  &_item:not([data-state="upcoming"]) &_name {
+    color: var(--color-ink);
+  }
+
+  /* Steps are reached one after another: circle, the line to the next step, the next circle. */
+  @media (prefers-reduced-motion: no-preference) {
+    @for $index from 1 through $step-count {
+      $start: ($index - 1) * $step-gap;
+
+      &_item:nth-child(#{$index}) {
+        &[data-state="done"] .flow_stepper_circle {
+          animation: flow_stepper_pop 0.4s ease-out $start both;
+        }
+
+        &[data-state="current"] .flow_stepper_circle {
+          animation:
+            flow_stepper_pop 0.4s ease-out $start both,
+            flow_stepper_ring 0.6s ease-out ($start + 0.3s) both;
+        }
+
+        @if $index > 1 {
+          &:not([data-state="upcoming"]) .flow_stepper_line:first-child .flow_stepper_fill {
+            animation: flow_stepper_fill 0.35s ease-out ($start - 0.15s) both;
+          }
+        }
+
+        @if $index < $step-count {
+          &[data-state="done"] .flow_stepper_line:last-child .flow_stepper_fill {
+            animation: flow_stepper_fill 0.35s ease-out ($start + 0.2s) both;
+          }
+        }
+      }
+    }
+  }
+}
+
+@keyframes flow_stepper_pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes flow_stepper_ring {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand) 35%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 5px var(--color-brand-tint);
+  }
+}
+
+@keyframes flow_stepper_fill {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}

@@ -1,8 +1,7 @@
 "use client";
 
 import { AuthHeading } from "@/components/auth/auth-heading";
-import { AuthHeroIcon } from "@/components/auth/auth-hero-icon";
-import { PasswordResetSteps } from "@/components/auth/password-reset-steps";
+import { FlowStepper } from "@/components/auth/flow-stepper";
 import { PrimaryButton } from "@/components/auth/primary-button";
 import { TextField } from "@/components/auth/text-field";
 import { FormError } from "@/components/ui/form-error";
@@ -33,8 +32,7 @@ export function ResetPasswordFlow({ email, token }: ResetPasswordFlowProps) {
   if (saved) {
     return (
       <>
-        <AuthHeroIcon name="check" tone="done" />
-        <PasswordResetSteps steps={steps} label={stepsLabel} />
+        <FlowStepper steps={steps} label={stepsLabel} />
         <div className="password_screen_step">
           <AuthHeading title="Adgangskoden er ændret">
             Du er logget ud på andre enheder for en sikkerheds skyld.
@@ -47,8 +45,7 @@ export function ResetPasswordFlow({ email, token }: ResetPasswordFlowProps) {
 
   return (
     <>
-      <AuthHeroIcon name="shield-lock" />
-      <PasswordResetSteps steps={steps} label={stepsLabel} />
+      <FlowStepper steps={steps} label={stepsLabel} />
       <form className="password_screen_step" onSubmit={submit}>
         <AuthHeading title="Vælg ny adgangskode">{email && `Til kontoen ${email}`}</AuthHeading>
         <TextField
