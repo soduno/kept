@@ -1,0 +1,16 @@
+.welcome_screen {
+  &_skip {
+    align-self: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-muted);
+    text-decoration: none;
+    transition: color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--color-brand-hover);
+      }
+    }
+  }
+}

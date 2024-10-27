@@ -1,0 +1,75 @@
+.welcome_tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &_card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-divider);
+    border-radius: 14px;
+    color: var(--color-ink);
+    text-decoration: none;
+    background: var(--color-surface);
+    transition:
+      border-color 150ms,
+      background-color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-brand);
+        background: var(--color-card-hover);
+      }
+    }
+  }
+
+  &_icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    color: var(--color-brand);
+    background: var(--color-brand-tint);
+  }
+
+  &_text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &_title {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  &_lead {
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+
+  &_duration {
+    font-size: 12px;
+    color: var(--color-step-idle-caption);
+    white-space: nowrap;
+
+    @media (max-width: 767px) {
+      display: none;
+    }
+  }
+
+  &_chevron {
+    font-size: 18px;
+    color: var(--color-step-idle-icon);
+  }
+}
