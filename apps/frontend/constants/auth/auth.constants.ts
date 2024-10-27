@@ -1,4 +1,9 @@
-import type { FlowStep, TimelineRow } from "@/types/auth";
+import {
+  INTEGRATIONS_HREF,
+  NEW_PRODUCT_HREF,
+  RESOURCE_TYPES_HREF,
+} from "@/constants/navigation/navigation.constants";
+import type { FlowStep, TimelineRow, WelcomeTask } from "@/types/auth";
 
 export const PASSWORD_MIN_LENGTH = 8;
 /** Long enough to count as strong without a symbol. */
@@ -11,8 +16,7 @@ export const AFTER_SIGN_IN_HREF = "/bookings";
 export const LOGIN_HREF = "/login";
 export const REGISTER_HREF = "/register";
 export const CHECK_EMAIL_PATH = "/check-email";
-export const GMAIL_URL = "https://mail.google.com";
-export const OUTLOOK_URL = "https://outlook.live.com";
+export const WELCOME_HREF = "/welcome";
 export const MISSING_RESET_LINK = "Åbn linket fra mailen for at vælge en ny adgangskode.";
 
 export const RENTAL_KINDS = [
@@ -36,6 +40,30 @@ export const ACTIVATION_STEPS: FlowStep[] = [
   { name: "Opret konto", icon: "user" },
   { name: "Tjek mail", icon: "inbox" },
   { name: "Kom i gang", icon: "check" },
+];
+
+export const WELCOME_TASKS: WelcomeTask[] = [
+  {
+    title: "Opret en ressourcetype",
+    text: "Bestem, hvad du udlejer, og hvilke felter det skal have.",
+    duration: "ca. 2 min.",
+    href: RESOURCE_TYPES_HREF,
+    icon: "grid-plus",
+  },
+  {
+    title: "Tilføj dit første produkt",
+    text: "Udfyld felterne og vælg priser.",
+    duration: "ca. 2 min.",
+    href: NEW_PRODUCT_HREF,
+    icon: "package",
+  },
+  {
+    title: "Forbind dit regnskab",
+    text: "Dinero eller e-conomic, så fakturaer bogføres af sig selv.",
+    duration: "ca. 1 min.",
+    href: INTEGRATIONS_HREF,
+    icon: "link",
+  },
 ];
 
 export const LOGIN_TIMELINE: TimelineRow[] = [

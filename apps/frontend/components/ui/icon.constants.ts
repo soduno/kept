@@ -6,6 +6,8 @@ export const ICON_PATHS = {
     "M3 9h18M8 2v4M16 2v4",
   ],
   check: ["M20 6L9 17l-5-5"],
+  "chevron-down": ["M6 9l6 6 6-6"],
+  close: ["M6 6l12 12M18 6L6 18"],
   clock: ["M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z", "M12 7v5l3 2"],
   file: ["M6 2h9l5 5v15H6z", "M14 2v6h6M9 13h8M9 17h6"],
   /** Dots drawn as zero-length round-capped strokes; use with a thick stroke. */
@@ -29,6 +31,7 @@ export const ICON_PATHS = {
     "M6 11h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z",
     "M8 11V7a4 4 0 0 1 8 0v4",
   ],
+  link: ["M9 7H6a4 4 0 0 0 0 8h3M15 7h3a4 4 0 0 1 0 8h-3M8 11h8"],
   "log-out": ["M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", "M16 17l5-5-5-5M21 12H9"],
   mail: ["M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z", "M3 7l9 6 9-6"],
   package: ["M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"],
