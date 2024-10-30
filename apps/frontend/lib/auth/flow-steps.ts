@@ -4,7 +4,9 @@ import type { FlowStep, FlowStepView } from "@/types/auth";
 export function flowSteps(steps: FlowStep[], current: number): FlowStepView[] {
   return steps.map((step, index) => {
     const number = index + 1;
-    return { ...step, caption: `Trin ${number}`, state: stepState(number, current) };
+    const state = stepState(number, current);
+    const caption = state === "done" ? "Færdig" : `Trin ${number}`;
+    return { ...step, caption, state };
   });
 }
 

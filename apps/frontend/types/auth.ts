@@ -32,6 +32,15 @@ export interface FlowStepView extends FlowStep {
   state: "done" | "current" | "upcoming";
 }
 
+/** A first thing to set up, offered on the welcome screen after activation. */
+export interface WelcomeTask {
+  title: string;
+  text: string;
+  duration: string;
+  href: string;
+  icon: IconName;
+}
+
 export interface PasswordRequirement {
   label: string;
   met: boolean;
