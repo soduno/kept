@@ -1,0 +1,28 @@
+.booking_detail_rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+
+  &_row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 14px;
+  }
+
+  &_label {
+    color: var(--color-muted);
+  }
+
+  &_value {
+    margin: 0;
+    font-weight: 500;
+    text-align: right;
+
+    &[data-tone="warning"] {
+      font-weight: 600;
+      color: var(--color-warn);
+    }
+  }
+}

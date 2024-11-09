@@ -1,0 +1,232 @@
+.booking_drawer {
+  box-sizing: border-box;
+  width: min(460px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-drawer);
+
+  &::backdrop {
+    background: var(--color-scrim);
+  }
+
+  &_body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-sizing: border-box;
+    min-height: 100%;
+    padding: 20px 24px 24px;
+  }
+
+  &_head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &_close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-left: auto;
+    padding: 0;
+    border: 1px solid var(--color-field-border);
+    border-radius: 8px;
+    color: var(--color-ink);
+    background: var(--color-surface);
+    cursor: pointer;
+    transition: border-color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--color-muted);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-ink);
+      outline-offset: 2px;
+    }
+  }
+
+  &_title {
+    margin: 0;
+    font: 600 22px / 1.25 var(--font-display);
+  }
+
+  &_date {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+
+  &_overlap {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--color-warning-line);
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--color-warning-deep);
+    background: var(--color-warning-soft);
+
+    svg {
+      flex: none;
+      margin-top: 1px;
+    }
+  }
+
+  &_section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-divider);
+  }
+
+  &_heading {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  &_products {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &_product {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-grid);
+    border-radius: 10px;
+    font-size: 14px;
+
+    &[data-taken="true"] {
+      border-color: var(--color-warning-line);
+      color: var(--color-warning-deep);
+      background: var(--color-warning-soft);
+    }
+
+    &_name {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      font-weight: 600;
+    }
+
+    &_period {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--color-muted);
+    }
+
+    &_type {
+      padding: 1px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-soft);
+      background: var(--color-pill);
+    }
+
+    &_quantity {
+      font-variant-numeric: tabular-nums;
+      color: var(--color-muted);
+    }
+  }
+
+  &_product[data-taken="true"] &_product_quantity {
+    color: inherit;
+  }
+
+  &_customer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    &_name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    &_contact {
+      font-size: 13px;
+      color: var(--color-muted);
+    }
+  }
+
+  &_note {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-line;
+    color: var(--color-soft);
+  }
+
+  &_empty {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  &_actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-divider);
+  }
+
+  &_skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    &_line,
+    &_block {
+      display: block;
+      border-radius: 6px;
+      background: var(--color-neutral-soft);
+    }
+
+    &_line {
+      width: 55%;
+      height: 14px;
+
+      &[data-size="title"] {
+        width: 75%;
+        height: 26px;
+      }
+    }
+
+    &_block {
+      height: 120px;
+      margin-top: 8px;
+    }
+  }
+}
