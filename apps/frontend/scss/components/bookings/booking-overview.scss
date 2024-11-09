@@ -2,7 +2,7 @@
   &_header {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     gap: 16px;
   }
@@ -27,39 +27,13 @@
     gap: 10px;
   }
 
-  &_step,
-  &_today {
-    height: 40px;
-    border: 1px solid var(--color-divider);
-    border-radius: 10px;
-    color: var(--color-ink);
-    background: var(--color-surface);
-    cursor: pointer;
-    transition: border-color 150ms;
-
-    @media (hover: hover) {
-      &:hover {
-        border-color: var(--color-field-border);
-      }
-    }
-  }
-
-  &_step {
-    width: 40px;
-  }
-
-  &_today {
-    padding: 0 14px;
-    font: 500 13px var(--font-sans);
-  }
-
   &_new {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 44px;
-    padding: 0 18px;
-    border-radius: 10px;
+    height: 52px;
+    padding: 0 20px;
+    border-radius: 12px;
     font-size: 14px;
     font-weight: 600;
     color: #fff;
