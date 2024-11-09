@@ -1,49 +1,88 @@
 .booking_block {
   position: absolute;
-  top: 8px;
-  bottom: 8px;
-  display: block;
+  display: flex;
   box-sizing: border-box;
-  padding: 6px 10px;
-  overflow: hidden;
-  border-radius: 8px;
-  font-size: 12px;
-  line-height: 1.3;
-  color: var(--color-success-ink);
-  background: var(--color-success-soft);
+  height: 64px;
+  padding: 8px 0;
 
-  @media (hover: hover) {
-    &:hover {
+  &_bar {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0 4px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 8px;
+    font: 12px / 1.3 var(--font-sans);
+    text-align: left;
+    color: var(--color-success-ink);
+    background: var(--color-success-soft);
+    cursor: pointer;
+    transition: outline-color 150ms;
+
+    @media (hover: hover) {
+      &:where(:hover) {
+        outline: 2px solid var(--color-ink);
+      }
+    }
+
+    &:focus-visible,
+    &[aria-pressed="true"] {
       outline: 2px solid var(--color-ink);
+      outline-offset: 1px;
+    }
+
+    &[data-cut-start="true"] {
+      margin-left: 0;
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    &[data-cut-end="true"] {
+      margin-right: 0;
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    &[data-kind="requested"] {
+      color: var(--color-notice-ink);
+      background: var(--color-notice-soft);
+    }
+
+    &[data-kind="awaiting_payment"] {
+      color: var(--color-info-ink);
+      background: var(--color-info-soft);
+    }
+
+    &[data-kind="linked"] {
+      color: var(--color-soft);
+      background: var(--color-neutral-soft);
+    }
+
+    &[data-kind="collision"] {
+      border: 2px dashed var(--color-warn);
+      color: var(--color-warning-ink);
+      background: var(--color-warning-soft);
+    }
+
+    &[data-kind="overdue"] {
+      color: #fff;
+      background: var(--color-warn);
     }
   }
 
-  &[data-status="awaiting_payment"] {
-    color: var(--color-info-ink);
-    background: var(--color-info-soft);
+  &_customer,
+  &_reference {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
-  &[data-status="requested"] {
-    color: var(--color-notice-ink);
-    background: var(--color-notice-soft);
-  }
-
-  &[data-status="linked"] {
-    color: var(--color-soft);
-    background: var(--color-neutral-soft);
-  }
-
-  &[data-lane="upper"] {
-    bottom: 50px;
-  }
-
-  &[data-lane="lower"] {
-    top: 50px;
-  }
-
-  &[data-colliding="true"] {
-    border: 2px dashed var(--color-warn);
-    color: var(--color-warning-ink);
-    background: var(--color-warning-soft);
+  &_customer {
+    font-size: 13px;
+    font-weight: 600;
   }
 }
