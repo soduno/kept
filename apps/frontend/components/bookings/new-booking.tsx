@@ -2,19 +2,19 @@
 
 import Link from "next/link";
 import { Checkbox } from "@/components/auth/checkbox";
-import { NewBookingClash } from "@/components/bookings/new-booking-clash";
-import { NewBookingFree } from "@/components/bookings/new-booking-free";
-import { NewBookingPlan } from "@/components/bookings/new-booking-plan";
-import { NewBookingPrice } from "@/components/bookings/new-booking-price";
+import { NewBookingCustomer } from "@/components/bookings/new-booking-customer";
+import { NewBookingLine } from "@/components/bookings/new-booking-line";
+import { NewBookingSummary } from "@/components/bookings/new-booking-summary";
+import { NewBookingWindowFields } from "@/components/bookings/new-booking-window-fields";
 import { FormError } from "@/components/ui/form-error";
 import { FormField } from "@/components/ui/form-field";
+import { SmallButton } from "@/components/ui/small-button";
 import { BOOKINGS_HREF } from "@/constants/navigation/navigation.constants";
 import { useNewBooking } from "@/hooks/bookings/use-new-booking";
-import type { NewBookingPrefill } from "@/lib/bookings/new-booking-link";
 import "@/scss/components/bookings/new-booking.scss";
 
-export function NewBooking({ prefill }: { prefill: NewBookingPrefill }) {
-  const booking = useNewBooking(prefill);
+export function NewBooking({ today }: { today: string }) {
+  const booking = useNewBooking(today);
 
   return (
     <>
@@ -25,172 +25,176 @@ export function NewBooking({ prefill }: { prefill: NewBookingPrefill }) {
           </Link>
           <h1 className="new_booking_title">Ny booking</h1>
         </div>
-        <div className="new_booking_actions">
-          <Link className="new_booking_cancel" href={BOOKINGS_HREF}>
-            Annullér
-          </Link>
-          <button
-            className="new_booking_save"
-            type="button"
-            disabled={!booking.canSave || booking.saving}
-            aria-busy={booking.saving}
-            onClick={booking.save}
-          >
-            {booking.saving ? "Gemmer…" : "Gem booking"}
-          </button>
-        </div>
+        <Link className="new_booking_cancel" href={BOOKINGS_HREF}>
+          Annullér
+        </Link>
       </header>
 
       <FormError message={booking.error} />
 
       <div className="new_booking_body">
-        <section className="new_booking_details" aria-label="Bookingdetaljer">
-          <div className="new_booking_grid">
-            <FormField id="customer" label="Kunde">
-              <input
-                id="customer"
-                className="form_field_control"
-                list="customer-options"
-                placeholder="Søg kunde"
-                value={booking.customerText}
-                onChange={booking.changeCustomer}
-                aria-invalid={booking.customerMissing}
-              />
-              <datalist id="customer-options">
-                {booking.customerOptions.map((customer) => (
-                  <option key={customer} value={customer} />
+        <div className="new_booking_form">
+          <section className="new_booking_box" aria-labelledby="new-booking-customer">
+            <div className="new_booking_box_head">
+              <span className="new_booking_number">1</span>
+              <h2 id="new-booking-customer" className="new_booking_box_heading">
+                Kunde
+              </h2>
+            </div>
+            <NewBookingCustomer
+              customer={booking.customer}
+              query={booking.customerQuery}
+              matches={booking.customerMatches}
+              listOpen={booking.customerListOpen}
+              onQueryChange={booking.changeCustomerQuery}
+              onPick={booking.pickCustomer}
+              onClear={booking.clearCustomer}
+            />
+          </section>
+
+          <section className="new_booking_box" aria-labelledby="new-booking-period">
+            <div className="new_booking_box_head">
+              <span className="new_booking_number">2</span>
+              <h2 id="new-booking-period" className="new_booking_box_heading">
+                Periode
+              </h2>
+              <span className="new_booking_badge">{booking.periodBadge}</span>
+            </div>
+            {!booking.perLine && (
+              <>
+                <NewBookingWindowFields
+                  id="booking"
+                  window={booking.window}
+                  timeOptions={booking.timeOptions}
+                  variant="shared"
+                  onChange={booking.changeWindow}
+                />
+                <div className="new_booking_quick">
+                  <span className="new_booking_quick_label">Hurtigvalg:</span>
+                  {booking.quickPeriods.map((quick) => (
+                    <SmallButton
+                      key={quick.value}
+                      size="medium"
+                      pressed={quick.selected}
+                      onClick={() => booking.pickQuick(quick)}
+                    >
+                      {quick.label}
+                    </SmallButton>
+                  ))}
+                </div>
+              </>
+            )}
+            <div className="new_booking_per_line" data-checked={booking.perLine}>
+              <Checkbox
+                name="perLine"
+                align="start"
+                checked={booking.perLine}
+                onChange={booking.togglePerLine}
+              >
+                <span className="new_booking_per_line_title">Forskellig periode pr. produkt</span>
+                <span className="new_booking_per_line_text">
+                  Hvert produkt får sin egen udlevering og retur under Produkter.
+                </span>
+              </Checkbox>
+            </div>
+          </section>
+
+          <section className="new_booking_box" aria-labelledby="new-booking-products">
+            <div className="new_booking_box_head">
+              <span className="new_booking_number">3</span>
+              <h2 id="new-booking-products" className="new_booking_box_heading">
+                Produkter
+              </h2>
+              <span className="new_booking_box_hint">
+                Én booking kan have ét eller flere produkter. Ledighed regnes ud fra antal på lager
+                i hele perioden.
+              </span>
+            </div>
+            {booking.lines.length > 0 && (
+              <ul className="new_booking_lines">
+                {booking.lines.map((line) => (
+                  <NewBookingLine
+                    key={line.key}
+                    line={line}
+                    perLine={booking.perLine}
+                    timeOptions={booking.timeOptions}
+                    onIncrease={() => booking.increase(line.key, line.quantity)}
+                    onDecrease={() => booking.decrease(line.key, line.quantity)}
+                    onRemove={() => booking.removeLine(line.key)}
+                    onWindowChange={(change) => booking.changeLineWindow(line.key, change)}
+                    onMoveToFreeTime={() => booking.moveToFreeTime(line.key)}
+                    onPickAlternative={() => booking.pickAlternative(line.key)}
+                  />
                 ))}
-              </datalist>
-              {booking.customerMissing && (
-                <span className="form_field_hint">Vælg en kunde fra listen.</span>
+              </ul>
+            )}
+            <div className="new_booking_add">
+              <input
+                className="new_booking_add_input"
+                aria-label="Tilføj produkt"
+                aria-controls="product-matches"
+                autoComplete="off"
+                placeholder="+ Tilføj produkt – søg efter navn eller type"
+                value={booking.productQuery}
+                onChange={booking.changeProductQuery}
+              />
+              {booking.productListOpen && (
+                <ul id="product-matches" className="new_booking_add_list" aria-live="polite">
+                  {booking.productMatches.map((product) => (
+                    <li key={product.id}>
+                      <button
+                        className="new_booking_add_option"
+                        type="button"
+                        onClick={() => booking.addProduct(product.id)}
+                      >
+                        <b>{product.name}</b>
+                        <span className="new_booking_add_detail">{product.detail}</span>
+                      </button>
+                    </li>
+                  ))}
+                  {booking.productMatches.length === 0 && (
+                    <li className="new_booking_add_empty">Ingen produkter matcher søgningen.</li>
+                  )}
+                </ul>
               )}
-            </FormField>
-            <FormField id="product" label="Produkt / ydelse">
-              <select
-                id="product"
-                className="form_field_control"
-                value={booking.productId}
-                onChange={booking.changeProduct}
-              >
-                {booking.productOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-            <FormField id="resource" label="Ressource">
-              <select
-                id="resource"
-                className="form_field_control"
-                value={booking.resourceId}
-                onChange={booking.changeResource}
-              >
-                {booking.resourceOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-            <FormField id="date" label="Dato">
-              <input id="date" className="form_field_control" value={booking.dateLabel} readOnly />
-            </FormField>
-            <FormField id="start" label="Fra">
-              <select
-                id="start"
-                className="form_field_control"
-                value={booking.start}
-                onChange={booking.changeStart}
-              >
-                {booking.timeOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-            <FormField id="end" label="Til">
-              <select
-                id="end"
-                className="form_field_control"
-                value={booking.end}
-                onChange={booking.changeEnd}
-              >
-                {booking.timeOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-          </div>
+            </div>
+          </section>
 
-          {booking.hasClash ? (
-            <NewBookingClash
-              resourceName={booking.resourceName}
-              clashLabel={booking.clashLabel}
-              suggestions={booking.suggestions}
-              onPick={booking.pickSuggestion}
-            />
-          ) : (
-            <NewBookingFree resourceName={booking.resourceName} rangeLabel={booking.rangeLabel} />
-          )}
-
-          <div className="new_booking_grid">
-            <FormField id="participants" label="Antal deltagere">
-              <input
-                id="participants"
+          <section className="new_booking_box" aria-labelledby="new-booking-details">
+            <div className="new_booking_box_head">
+              <span className="new_booking_number">4</span>
+              <h2 id="new-booking-details" className="new_booking_box_heading">
+                Detaljer
+              </h2>
+            </div>
+            <FormField id="note" label="Intern note">
+              <textarea
+                id="note"
                 className="form_field_control"
-                type="number"
-                min={1}
-                value={booking.participants}
-                onChange={booking.changeParticipants}
+                placeholder="Fx særlige ønsker, afhentning eller adgangskode"
+                value={booking.internalNote}
+                onChange={booking.changeNote}
               />
             </FormField>
-            <FormField id="add-on" label="Tilvalg">
-              <select
-                id="add-on"
-                className="form_field_control"
-                value={booking.addOnId}
-                onChange={booking.changeAddOn}
-              >
-                {booking.addOnOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-          </div>
-          <FormField id="note" label="Intern note">
-            <textarea
-              id="note"
-              className="form_field_control"
-              placeholder="Fx særlige ønsker eller adgangskode til døren"
-              value={booking.internalNote}
-              onChange={booking.changeNote}
-            />
-          </FormField>
-          <Checkbox
-            name="sendConfirmation"
-            checked={booking.sendConfirmation}
-            onChange={booking.setSendConfirmation}
-          >
-            Send bekræftelse til kunden på e-mail
-          </Checkbox>
-        </section>
+            <Checkbox
+              name="sendConfirmation"
+              checked={booking.sendConfirmation}
+              onChange={booking.setSendConfirmation}
+            >
+              Send bekræftelse til kunden på e-mail
+            </Checkbox>
+          </section>
+        </div>
 
-        <aside className="new_booking_aside" aria-label="Dagens plan og pris">
-          <NewBookingPlan
-            heading={booking.planHeading}
-            hours={booking.planHours}
-            bookings={booking.planBookings}
-            newBooking={booking.planNewBooking}
-            hasClash={booking.hasClash}
-          />
-          <NewBookingPrice lines={booking.priceLines} total={booking.priceTotal} />
-        </aside>
+        <NewBookingSummary
+          rows={booking.summaryRows}
+          lines={booking.summaryLines}
+          vat={booking.vat}
+          total={booking.total}
+          blockReason={booking.blockReason}
+          saving={booking.saving}
+          onSave={booking.save}
+        />
       </div>
     </>
   );
