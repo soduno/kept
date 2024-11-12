@@ -1,0 +1,133 @@
+.new_booking_customer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &_card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-success-line);
+    border-radius: 12px;
+    background: var(--color-row-selected);
+  }
+
+  &_avatar,
+  &_initials {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: 600;
+  }
+
+  &_avatar {
+    width: 44px;
+    height: 44px;
+    color: var(--color-success-ink);
+    background: var(--color-success-soft);
+  }
+
+  &_initials {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+    color: var(--color-soft);
+    background: var(--color-pill);
+  }
+
+  &_text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &_name {
+    font-size: 15px;
+  }
+
+  &_summary {
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+
+  &_list {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 20;
+    margin: 0;
+    padding: 6px;
+    border: 1px solid var(--color-divider);
+    border-radius: 12px;
+    list-style: none;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-popover);
+  }
+
+  &_option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px;
+    border: 0;
+    border-radius: 8px;
+    font: 14px var(--font-sans);
+    text-align: left;
+    color: var(--color-ink);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 150ms;
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--color-row-selected);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-ink);
+      outline-offset: -2px;
+    }
+  }
+
+  &_option_name b {
+    font-weight: 700;
+    color: var(--color-brand);
+  }
+
+  &_empty {
+    padding: 10px;
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+
+  &_create {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid var(--color-grid);
+
+    a {
+      display: flex;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-brand);
+      transition: background-color 150ms;
+
+      @media (hover: hover) {
+        &:hover {
+          background: var(--color-brand-tint);
+        }
+      }
+    }
+  }
+}
