@@ -1,34 +1,149 @@
+@use "../../scroll" as *;
+
 .booking_stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
 
   &_card {
-    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    max-height: 420px;
+    padding: 16px 18px;
     border: 1px solid var(--color-divider);
-    border-radius: 12px;
+    border-radius: 14px;
     background: var(--color-surface);
 
     &[data-tone="warning"] {
       border-color: var(--color-warning-line);
       color: var(--color-warning-ink);
-      background: var(--color-warning-soft);
+      background: var(--color-warning-row);
     }
   }
 
-  &_label {
-    font-size: 12px;
+  &_head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &_title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  &_count {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  &_list {
+    @include scroll-area;
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    /* Room for the focus outline and the scrollbar without moving the rows. */
+    margin: -3px -10px -3px -3px;
+    padding: 3px 10px 3px 3px;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  &_item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--color-grid);
+    border-radius: 10px;
+    font-family: var(--font-sans);
+    text-align: left;
+    color: var(--color-ink);
+    background: var(--color-surface);
+    cursor: pointer;
+    transition: border-color 150ms;
+
+    &[data-flagged="true"] {
+      border-color: var(--color-warning-line);
+    }
+
+    /* :where keeps the hover as light as the flagged border above. */
+    @media (hover: hover) {
+      &:where(:hover) {
+        border-color: var(--color-muted);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-ink);
+      outline-offset: 1px;
+    }
+  }
+
+  &_time {
+    min-width: 52px;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-success-ink);
+  }
+
+  &_item[data-flagged="true"] &_time {
+    color: var(--color-warning-ink);
+  }
+
+  &_what {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &_customer,
+  &_products {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &_customer {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  &_products {
+    font-size: 13px;
     color: var(--color-muted);
   }
 
-  &_card[data-tone="warning"] &_label {
-    color: inherit;
+  &_tag {
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-warning-ink);
+    background: var(--color-warning-soft);
   }
 
-  &_value {
-    margin-top: 4px;
-    font-family: var(--font-display);
-    font-size: 26px;
-    font-weight: 600;
+  &_empty {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+
+  &_skeleton {
+    display: block;
+    height: 56px;
+    border-radius: 10px;
+    background: var(--color-neutral-soft);
   }
 }

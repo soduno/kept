@@ -1,57 +1,102 @@
 import { BookingBlock } from "@/components/bookings/booking-block";
-import type { TimelineRow } from "@/types/bookings";
+import { BookingLegend } from "@/components/bookings/booking-legend";
+import type { TimelineBar, TimelineDay } from "@/types/bookings";
 import "@/scss/components/bookings/booking-timeline.scss";
 
 interface BookingTimelineProps {
-  hours: string[];
-  rows: TimelineRow[];
+  heading: string;
+  days: TimelineDay[];
+  bars: TimelineBar[];
+  /** The grid's width before it scrolls sideways, its day columns and the lanes' height. */
+  minWidth: number;
+  columns: string;
+  height: number;
+  laneHeight: number;
   loading: boolean;
+  selectedId: string | null;
+  onSelect: (bookingId: string) => void;
 }
 
-export function BookingTimeline({ hours, rows, loading }: BookingTimelineProps) {
+/** The period's bookings as bars across the days, from hand-out to return by the clock. */
+export function BookingTimeline({
+  heading,
+  days,
+  bars,
+  minWidth,
+  columns,
+  height,
+  laneHeight,
+  loading,
+  selectedId,
+  onSelect,
+}: BookingTimelineProps) {
   return (
-    <section className="booking_timeline" aria-label="Timeline" aria-busy={loading}>
-      <div className="booking_timeline_grid">
-        <div className="booking_timeline_head">
-          <div className="booking_timeline_corner">Ressource</div>
-          <div className="booking_timeline_hours">
-            {hours.map((hour) => (
-              <div key={hour} className="booking_timeline_hour">
-                {hour}
+    <section className="booking_timeline" aria-label="Oversigt over perioden" aria-busy={loading}>
+      <div className="booking_timeline_intro">
+        <div>
+          <h2 className="booking_timeline_heading">{heading}</h2>
+          <p className="booking_timeline_explain">
+            Hver bjælke er en booking fra udlevering til retur med kunde og bookingnummer. Klik for
+            at se produkter og detaljer.
+          </p>
+        </div>
+        <BookingLegend />
+      </div>
+      <div className="booking_timeline_scroll">
+        <div className="booking_timeline_grid" style={{ minWidth }}>
+          <div className="booking_timeline_days" style={{ gridTemplateColumns: columns }}>
+            {days.map((day) => (
+              <div
+                key={day.date}
+                className="booking_timeline_day"
+                data-today={day.today}
+                data-weekend={day.weekend}
+              >
+                <span className="booking_timeline_weekday">{day.weekday}</span>
+                <span className="booking_timeline_number">{day.number}</span>
               </div>
             ))}
           </div>
-        </div>
-        {!loading && rows.length === 0 && (
-          <p className="booking_timeline_empty">
-            Ingen ressourcer endnu. Opret dem under Ressourcetyper.
-          </p>
-        )}
-        {rows.map((row) => (
-          <div
-            key={row.resource.id}
-            className="booking_timeline_row"
-            data-collision={row.hasCollision}
-          >
-            <div className="booking_timeline_resource">
-              <div className="booking_timeline_name">{row.resource.name}</div>
-              <div className="booking_timeline_meta">{row.meta}</div>
-            </div>
-            <div className="booking_timeline_track">
-              {row.blocks.map((block) => (
-                <BookingBlock key={block.id} block={block} />
-              ))}
-              {row.overlaps.map((overlap) => (
-                <div
-                  key={overlap.left}
-                  className="booking_timeline_overlap"
-                  aria-hidden="true"
-                  style={{ left: `${overlap.left}%`, width: `${overlap.width}%` }}
+
+          <div className="booking_timeline_track" style={{ height }}>
+            <div
+              className="booking_timeline_cells"
+              style={{ gridTemplateColumns: columns }}
+              aria-hidden="true"
+            >
+              {days.map((day) => (
+                <span
+                  key={day.date}
+                  className="booking_timeline_cell"
+                  data-today={day.today}
+                  data-weekend={day.weekend}
                 />
               ))}
             </div>
+
+            {loading && (
+              <div className="booking_timeline_loading" aria-hidden="true">
+                <span className="booking_timeline_skeleton" />
+                <span className="booking_timeline_skeleton" />
+                <span className="booking_timeline_skeleton" />
+              </div>
+            )}
+
+            {!loading && bars.length === 0 && (
+              <p className="booking_timeline_empty">Ingen bookinger i perioden.</p>
+            )}
+
+            {bars.map((bar) => (
+              <BookingBlock
+                key={bar.id}
+                bar={bar}
+                top={bar.lane * laneHeight}
+                selected={bar.id === selectedId}
+                onSelect={() => onSelect(bar.id)}
+              />
+            ))}
           </div>
-        ))}
+        </div>
       </div>
     </section>
   );

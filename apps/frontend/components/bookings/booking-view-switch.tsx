@@ -9,7 +9,7 @@ interface BookingViewSwitchProps {
 export function BookingViewSwitch({ views, onSelect }: BookingViewSwitchProps) {
   return (
     <fieldset className="booking_view_switch">
-      <legend className="booking_view_switch_legend">Visning</legend>
+      <legend className="booking_view_switch_legend">Hurtigvalg</legend>
       {views.map((view) => (
         <button
           key={view.value}
