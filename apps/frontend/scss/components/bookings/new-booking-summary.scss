@@ -1,0 +1,106 @@
+.new_booking_summary {
+  position: sticky;
+  top: 28px;
+  display: flex;
+  flex: 1 1 360px;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--color-divider);
+  border-radius: 14px;
+  background: var(--color-surface);
+
+  &_heading {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  &_rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  &_row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+
+    dt {
+      color: var(--color-muted);
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 500;
+      text-align: right;
+    }
+  }
+
+  &_rule {
+    width: 100%;
+    height: 1px;
+    margin: 0;
+    border: 0;
+    background: var(--color-grid);
+  }
+
+  &_empty {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  &_line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+  }
+
+  &_calculation {
+    color: var(--color-muted);
+  }
+
+  &_amount {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &_vat {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+
+  &_total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-weight: 600;
+  }
+
+  &_total_amount {
+    font-family: var(--font-display);
+    font-size: 24px;
+  }
+
+  .action_button {
+    justify-content: center;
+    width: 100%;
+    height: 48px;
+    font-size: 15px;
+  }
+
+  &_reason {
+    margin: 0;
+    font-size: 13px;
+    text-align: center;
+    color: var(--color-warning-ink);
+  }
+}
