@@ -58,7 +58,7 @@ export function CustomerCard({ detail, onEdit }: { detail: CustomerDetail; onEdi
           <Link key={booking.id} className="customer_card_booking" href={NEW_BOOKING_HREF}>
             <span>
               <b className="customer_card_booking_title">{booking.title}</b>
-              <span className="customer_card_booking_resource">{booking.resource}</span>
+              <span className="customer_card_booking_products">{booking.products}</span>
             </span>
             <span className="customer_card_booking_when">{booking.when}</span>
           </Link>

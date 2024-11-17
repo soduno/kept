@@ -9,8 +9,8 @@ import { Panel } from "@/components/ui/panel";
 import { useNewInvoice } from "@/hooks/invoices/use-new-invoice";
 import "@/scss/components/invoices/new-invoice.scss";
 
-export function NewInvoice({ today }: { today: string }) {
-  const invoice = useNewInvoice(today);
+export function NewInvoice({ today, customerId }: { today: string; customerId: string }) {
+  const invoice = useNewInvoice(today, customerId);
 
   return (
     <>
