@@ -13,7 +13,7 @@ export function ProductPrices({ typeName, fields }: ProductPricesProps) {
     <section className="product_prices">
       <div className="product_prices_top">
         <h2 className="product_prices_heading">
-          <span className="new_product_step">3</span>
+          <span className="new_product_step">4</span>
           <span>Priser</span>
         </h2>
         <span className="product_prices_hint">

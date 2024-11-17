@@ -3,6 +3,7 @@
 import { ProductFields } from "@/components/products/product-fields";
 import { ProductPrices } from "@/components/products/product-prices";
 import { ProductSidebar } from "@/components/products/product-sidebar";
+import { ProductStock } from "@/components/products/product-stock";
 import { ProductTypePicker } from "@/components/products/product-type-picker";
 import { ActionButton } from "@/components/ui/action-button";
 import { FormError } from "@/components/ui/form-error";
@@ -44,6 +45,11 @@ export function NewProduct() {
           {product.summary && (
             <div key={product.typeId} className="new_product_sections">
               <ProductFields summary={product.summary} fields={product.fields} />
+              <ProductStock
+                stock={product.stock}
+                stockMax={product.stockMax}
+                onChange={product.changeStock}
+              />
               <ProductPrices typeName={product.summary.name} fields={product.priceFields} />
             </div>
           )}
