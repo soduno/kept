@@ -14,6 +14,11 @@
     background: var(--color-info-soft);
   }
 
+  &[data-tone="notice"] {
+    color: var(--color-notice-ink);
+    background: var(--color-notice-soft);
+  }
+
   &[data-tone="warning"] {
     color: var(--color-warning-ink);
     background: var(--color-warning-soft);

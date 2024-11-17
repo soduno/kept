@@ -47,6 +47,12 @@
     font-size: 13px;
   }
 
+  &[aria-pressed="true"] {
+    border-color: var(--color-brand);
+    color: var(--color-success-ink);
+    background: var(--color-brand-tint);
+  }
+
   &[data-tone="warning"] {
     border-color: var(--color-warning-control);
     color: var(--color-warning-deep);
