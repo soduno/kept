@@ -22,7 +22,6 @@ export const ACCOUNTING_SYSTEMS: readonly Choice<AccountingProvider>[] = [
 ];
 
 export const PRODUCT_TAGS_SEPARATOR = ",";
-
 /** Form field names: a type field's value is `attribute.<key>`, a price `price.<unit>`. */
 export const ATTRIBUTE_FIELD_PREFIX = "attribute.";
 export const PRICE_FIELD_PREFIX = "price.";
