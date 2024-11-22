@@ -8,6 +8,7 @@ import {
 } from "@/constants/resource-types/resource-types.constants";
 import { useAccountingChoices } from "@/hooks/products/use-accounting-choices";
 import { useCreateProduct } from "@/hooks/products/use-create-product";
+import { useProductStock } from "@/hooks/products/use-product-stock";
 import { useResourceTypeList } from "@/hooks/resource-types/use-resource-type-list";
 import { useResourceOptions } from "@/hooks/resources/use-resource-options";
 import { apiErrorMessage } from "@/lib/api/api-error-message";
@@ -24,6 +25,7 @@ export function useNewProduct() {
   const resources = useResourceOptions().data ?? [];
   const createProduct = useCreateProduct();
   const accountingChoices = useAccountingChoices();
+  const stock = useProductStock();
 
   const typeIndex = types.findIndex((type) => type.id === typeId);
   const type = types[typeIndex];
@@ -87,5 +89,6 @@ export function useNewProduct() {
       }),
     ),
     accountingChoices,
+    ...stock,
   };
 }
