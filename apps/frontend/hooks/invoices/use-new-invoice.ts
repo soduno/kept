@@ -37,9 +37,10 @@ const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 type FieldChange = ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>;
 
-export function useNewInvoice(today: string) {
+/** `customerId` picks the customer from the start; empty leaves the choice to the user. */
+export function useNewInvoice(today: string, customerId: string) {
   const router = useRouter();
-  const { header, setField, setPaymentTerms } = useInvoiceHeader(today);
+  const { header, setField, setPaymentTerms } = useInvoiceHeader(today, customerId);
   const invoiceLines = useInvoiceLines();
   const { delivery, setProvider, setChannel } = useInvoiceDelivery();
   const customers = useCustomerOptions().data ?? [];
@@ -134,7 +135,7 @@ export function useNewInvoice(today: string) {
     bookings: (readyBookings.data ?? []).map((booking) => ({
       id: booking.id,
       title: booking.title,
-      when: `${booking.resourceName} · ${formatShortDateTime(booking.startsAt)}`,
+      when: `${booking.products} · ${formatShortDateTime(booking.startsAt)}`,
       amount: formatMoney(booking.total),
       picked: invoiceLines.pickedBookingIds.includes(booking.id),
       toggle: () => invoiceLines.toggleBooking(booking),

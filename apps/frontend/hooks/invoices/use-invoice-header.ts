@@ -25,9 +25,9 @@ function headerReducer(header: InvoiceHeader, change: InvoiceHeaderChange): Invo
 }
 
 /** The invoice's customer, dates, terms and the texts printed on it. */
-export function useInvoiceHeader(today: string) {
+export function useInvoiceHeader(today: string, customerId: string) {
   const [header, dispatch] = useReducer(headerReducer, {
-    customerId: "",
+    customerId,
     issuedOn: today,
     paymentTerms: "net_8",
     reference: "",

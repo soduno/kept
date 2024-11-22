@@ -36,7 +36,7 @@ export function useAppRail() {
     roleLabel: me ? MEMBER_ROLE_LABELS[me.role] : "",
     nextBooking: nextBooking && {
       when: `Næste booking · ${nextBookingWhen(nextBooking.startsAt, navigation.dataUpdatedAt)}`,
-      title: `${nextBooking.title} · ${nextBooking.resourceName}`,
+      title: `${nextBooking.title} · ${nextBooking.products}`,
     },
     logout: () => logout.mutate(),
     loggingOut: logout.isPending,
