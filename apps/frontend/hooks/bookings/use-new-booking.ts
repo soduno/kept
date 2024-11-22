@@ -1,89 +1,110 @@
 "use client";
 
-import type { CustomerOption } from "@kept/contracts";
+import type { BookingQuoteBody, ProductOption } from "@kept/contracts";
 import { useRouter } from "next/navigation";
 import type { ChangeEvent } from "react";
-import { DAY_END_HOUR, NO_ADD_ON } from "@/constants/bookings/bookings.constants";
+import { QUICK_PERIODS } from "@/constants/bookings/bookings.constants";
 import { BOOKINGS_HREF } from "@/constants/navigation/navigation.constants";
-import { useAvailability } from "@/hooks/bookings/use-availability";
-import { useBookingDayData } from "@/hooks/bookings/use-booking-day-data";
 import { useBookingDetails } from "@/hooks/bookings/use-booking-details";
-import { useBookingExtras } from "@/hooks/bookings/use-booking-extras";
+import { useBookingLines } from "@/hooks/bookings/use-booking-lines";
 import { useBookingQuote } from "@/hooks/bookings/use-booking-quote";
-import { useBookingSlot } from "@/hooks/bookings/use-booking-slot";
+import { useBookingWindow } from "@/hooks/bookings/use-booking-window";
 import { useCreateBooking } from "@/hooks/bookings/use-create-booking";
+import { useCustomerSearch } from "@/hooks/bookings/use-customer-search";
+import { useProductSearch } from "@/hooks/bookings/use-product-search";
 import { useCustomerOptions } from "@/hooks/customers/use-customer-options";
-import { useResourceOptions } from "@/hooks/resources/use-resource-options";
+import { useProductOptions } from "@/hooks/products/use-product-options";
 import { apiErrorMessage } from "@/lib/api/api-error-message";
-import { bookingPrice } from "@/lib/bookings/booking-price";
-import { type NewBookingPrefill, slotOptions } from "@/lib/bookings/new-booking-link";
-import { position, TIMELINE_HOURS } from "@/lib/bookings/timeline";
-import { minutesOnDay, zonedIso } from "@/lib/bookings/zoned-time";
-import { formatDayHeading, formatWeekday } from "@/lib/format/date";
-import { formatHour, formatTimeRange } from "@/lib/format/time";
+import {
+  formatDayAndTime,
+  isValidWindow,
+  matchesQuickPeriod,
+  timeOptions,
+  windowDays,
+  windowFrom,
+  windowLength,
+  windowRange,
+  windowSpan,
+} from "@/lib/bookings/booking-window";
+import { newBookingLineView } from "@/lib/bookings/new-booking-line-view";
+import { customerMatches, customerSummary, productMatches } from "@/lib/bookings/search-matches";
+import { initials } from "@/lib/customers/customer-view";
+import { formatMoney } from "@/lib/format/money";
+import type { BookingWindow, NewBookingLine, SummaryRow } from "@/types/bookings";
 
-/** The day plan labels every other hour of the timeline's day. */
-const PLAN_HOURS = [...TIMELINE_HOURS, DAY_END_HOUR]
-  .filter((hour) => hour % 2 === 0)
-  .map(formatHour);
+const TIME_OPTIONS = timeOptions();
 
-type SelectChange = ChangeEvent<HTMLSelectElement>;
-type InputChange = ChangeEvent<HTMLInputElement>;
-
-function customerLabel(customer: CustomerOption): string {
-  return customer.email ? `${customer.name} · ${customer.email}` : customer.name;
+/** The lines' products that still exist, in the lines' order. */
+function withProducts(lines: NewBookingLine[], products: ProductOption[]) {
+  return lines.flatMap((line) => {
+    const product = products.find((option) => option.id === line.productId);
+    return product ? [{ line, product }] : [];
+  });
 }
 
-export function useNewBooking(prefill: NewBookingPrefill) {
+export function useNewBooking(today: string) {
   const router = useRouter();
-  const { slot, setResource, setStart, setEnd, pickSuggestion } = useBookingSlot(prefill);
-  const extras = useBookingExtras();
-  const { details, setCustomerText, setParticipants, setInternalNote, setSendConfirmation } =
-    useBookingDetails();
-  const resources = useResourceOptions().data ?? [];
+  const period = useBookingWindow(today);
+  const linesState = useBookingLines();
+  const customerSearch = useCustomerSearch();
+  const productSearch = useProductSearch();
+  const details = useBookingDetails();
   const customers = useCustomerOptions().data ?? [];
-  const day = useBookingDayData(slot.date).data;
+  const products = useProductOptions().data ?? [];
   const createBooking = useCreateBooking();
 
-  const resource =
-    resources.find((candidate) => candidate.id === slot.resourceId) ?? resources[0] ?? null;
-  const customer = customers.find((option) => customerLabel(option) === details.customerText);
-  const startsAt = zonedIso(slot.date, slot.start);
-  const endsAt = zonedIso(slot.date, slot.end);
-  const product = extras.product;
-  const addonIds = extras.addOn ? [extras.addOn.id] : [];
+  const booked = withProducts(linesState.lines, products);
+  const windowOf = (line: NewBookingLine) => (period.perLine ? line.window : period.window);
+  const windows = booked.map(({ line }) => windowOf(line));
+  const allValid = windows.every(isValidWindow);
+  const quoteBody: BookingQuoteBody | null =
+    booked.length > 0 && allValid
+      ? {
+          lines: booked.map(({ line }) => ({
+            productId: line.productId,
+            quantity: line.quantity,
+            ...windowRange(windowOf(line)),
+          })),
+        }
+      : null;
+  const quote = useBookingQuote(quoteBody).data;
+  const quoteLines = quote && quote.lines.length === booked.length ? quote.lines : [];
 
-  const availability = useAvailability(
-    resource && { resourceId: resource.id, startsAt, endsAt },
-  ).data;
-  const quote = useBookingQuote(
-    resource &&
-      product && {
-        productId: product.id,
-        resourceId: resource.id,
-        startsAt,
-        endsAt,
-        participants: details.participants,
-        addonIds,
-      },
-  ).data;
+  const lines = booked.map(({ line, product }, index) =>
+    newBookingLineView(line, product, windowOf(line), quoteLines[index]),
+  );
+  const customer = customers.find((option) => option.id === customerSearch.customerId) ?? null;
+  const span = windowSpan(period.perLine ? windows : [period.window]);
+  const clash = lines.some((line) => line.clash);
+  const priced = quoteLines.length > 0;
 
-  const clashes = availability?.available === false ? availability.conflicts : [];
-  const price = quote && bookingPrice(quote);
-  const planBookings =
-    day?.resources.find((candidate) => candidate.id === resource?.id)?.bookings ?? [];
+  function lastWindow(): BookingWindow {
+    const last = linesState.lines.at(-1);
+    return period.perLine && last ? last.window : period.window;
+  }
+
+  function moveTo(key: number, isoDateTime: string) {
+    const line = linesState.lines.find((candidate) => candidate.key === key);
+    if (!line) return;
+    if (period.perLine) linesState.moveLineWindow(key, windowFrom(line.window, isoDateTime));
+    else period.moveWindow(windowFrom(period.window, isoDateTime));
+  }
+
+  function blockReason(): string | null {
+    if (!customer) return "Vælg en kunde for at gemme.";
+    if (lines.length === 0) return "Tilføj mindst ét produkt.";
+    if (!allValid) return "Retur skal være efter udlevering.";
+    if (clash) return "Et produkt er optaget i perioden.";
+    if (!priced) return "Tjekker ledighed…";
+    return null;
+  }
 
   function save() {
-    if (!resource || !product || !customer) return;
+    if (!customer || !quoteBody) return;
     createBooking.mutate(
       {
-        productId: product.id,
-        resourceId: resource.id,
         customerId: customer.id,
-        startsAt,
-        endsAt,
-        participants: details.participants,
-        addonIds,
+        lines: quoteBody.lines,
         internalNote: details.internalNote,
         sendConfirmation: details.sendConfirmation,
       },
@@ -91,77 +112,94 @@ export function useNewBooking(prefill: NewBookingPrefill) {
     );
   }
 
-  return {
-    customerText: details.customerText,
-    changeCustomer: (event: InputChange) => setCustomerText(event.target.value),
-    customerOptions: customers.map(customerLabel),
-    productOptions: extras.products.map((option) => ({ value: option.id, label: option.name })),
-    productId: product?.id ?? "",
-    changeProduct: (event: SelectChange) => {
-      const chosen = extras.products.find((option) => option.id === event.target.value);
-      extras.setProductId(event.target.value);
-      if (chosen?.resourceIds[0]) setResource(chosen.resourceIds[0]);
+  const summaryRows: SummaryRow[] = [
+    { label: "Kunde", value: customer?.name ?? "–" },
+    {
+      label: "Udlevering",
+      value: span
+        ? `${period.perLine ? "Første: " : ""}${formatDayAndTime(span.fromDate, span.fromTime)}`
+        : "–",
     },
-    addOnOptions: [
-      ...(product?.addons ?? []).map((addOn) => ({ value: addOn.id, label: addOn.name })),
-      { value: NO_ADD_ON, label: "Ingen" },
-    ],
-    addOnId: extras.addOn?.id ?? NO_ADD_ON,
-    changeAddOn: (event: SelectChange) => extras.setAddOnId(event.target.value),
-    resourceOptions: resources.map((option) => ({ value: option.id, label: option.name })),
-    resourceId: resource?.id ?? "",
-    changeResource: (event: SelectChange) => setResource(event.target.value),
-    dateLabel: formatDayHeading(slot.date, 0),
-    timeOptions: slotOptions(),
-    start: slot.start,
-    end: slot.end,
-    changeStart: (event: SelectChange) => setStart(Number(event.target.value)),
-    changeEnd: (event: SelectChange) => setEnd(Number(event.target.value)),
-    participants: details.participants,
-    changeParticipants: (event: InputChange) => setParticipants(Number(event.target.value)),
-    internalNote: details.internalNote,
-    changeNote: (event: ChangeEvent<HTMLTextAreaElement>) => setInternalNote(event.target.value),
-    sendConfirmation: details.sendConfirmation,
-    setSendConfirmation,
-    resourceName: resource?.name ?? "",
-    rangeLabel: formatTimeRange(slot),
-    clashLabel: clashes
-      .map((clash) => {
-        const range = {
-          start: minutesOnDay(clash.startsAt, slot.date),
-          end: minutesOnDay(clash.endsAt, slot.date),
-        };
-        return `${formatTimeRange(range)} (${clash.title})`;
-      })
-      .join(", "),
-    hasClash: clashes.length > 0,
-    suggestions: (availability?.suggestions ?? []).map((suggestion) => {
-      const range = {
-        start: minutesOnDay(suggestion.startsAt, slot.date),
-        end: minutesOnDay(suggestion.endsAt, slot.date),
-      };
-      return {
-        resourceId: suggestion.resourceId,
-        ...range,
-        label: `${suggestion.resourceName} ${formatTimeRange(range)}`,
-      };
-    }),
-    pickSuggestion,
-    planHeading: `${resource?.name ?? ""} – ${formatWeekday(slot.date, 0)}`,
-    planHours: PLAN_HOURS,
-    planBookings: planBookings.map((booking) => ({
-      id: booking.id,
-      title: booking.title,
-      ...position({
-        start: minutesOnDay(booking.startsAt, slot.date),
-        end: minutesOnDay(booking.endsAt, slot.date),
-      }),
+    {
+      label: "Retur",
+      value: span
+        ? `${period.perLine ? "Sidste: " : ""}${formatDayAndTime(span.toDate, span.toTime)}`
+        : "–",
+    },
+  ];
+
+  return {
+    customer: customer && {
+      name: customer.name,
+      initials: initials(customer.name),
+      summary: customerSummary(customer),
+    },
+    customerQuery: customerSearch.query,
+    changeCustomerQuery: (event: ChangeEvent<HTMLInputElement>) =>
+      customerSearch.setQuery(event.target.value),
+    customerMatches: customerMatches(customers, customerSearch.query),
+    customerListOpen: customerSearch.query.trim() !== "",
+    pickCustomer: customerSearch.pickCustomer,
+    clearCustomer: customerSearch.clearCustomer,
+
+    perLine: period.perLine,
+    togglePerLine: (perLine: boolean) => {
+      if (perLine) linesState.spreadWindow(period.window);
+      period.setPerLine(perLine);
+    },
+    periodBadge:
+      period.perLine && span ? `Samlet ${windowDays(span)}` : windowLength(period.window),
+    window: period.window,
+    changeWindow: period.changeWindow,
+    timeOptions: TIME_OPTIONS,
+    quickPeriods: QUICK_PERIODS.map((quick) => ({
+      ...quick,
+      selected: matchesQuickPeriod(period.window, quick),
     })),
-    planNewBooking: position(slot),
-    priceLines: price?.lines ?? [],
-    priceTotal: price?.total ?? "",
-    canSave: Boolean(resource && product && customer) && clashes.length === 0,
-    customerMissing: details.customerText !== "" && !customer,
+    pickQuick: period.pickQuick,
+
+    lines,
+    increase: (key: number, quantity: number) => linesState.setQuantity(key, quantity + 1),
+    decrease: (key: number, quantity: number) =>
+      linesState.setQuantity(key, Math.max(1, quantity - 1)),
+    removeLine: linesState.removeLine,
+    changeLineWindow: linesState.changeLineWindow,
+    moveToFreeTime: (key: number) => {
+      const index = lines.findIndex((line) => line.key === key);
+      const freeFrom = quoteLines[index]?.busy?.freeFrom;
+      if (freeFrom) moveTo(key, freeFrom);
+    },
+    pickAlternative: (key: number) => {
+      const alternative = lines.find((line) => line.key === key)?.alternative;
+      if (alternative) linesState.replaceProduct(key, alternative.id);
+    },
+
+    productQuery: productSearch.query,
+    changeProductQuery: (event: ChangeEvent<HTMLInputElement>) =>
+      productSearch.setQuery(event.target.value),
+    productMatches: productMatches(products, productSearch.query),
+    productListOpen: productSearch.query.trim() !== "",
+    addProduct: (productId: string) => {
+      linesState.addLine(productId, lastWindow());
+      productSearch.setQuery("");
+    },
+
+    internalNote: details.internalNote,
+    changeNote: (event: ChangeEvent<HTMLTextAreaElement>) =>
+      details.setInternalNote(event.target.value),
+    sendConfirmation: details.sendConfirmation,
+    setSendConfirmation: details.setSendConfirmation,
+
+    summaryRows,
+    summaryLines: lines.map((line) => ({
+      key: line.key,
+      name: line.name,
+      calculation: line.calculation,
+      total: line.total,
+    })),
+    vat: quote && priced ? formatMoney(quote.vat) : "–",
+    total: quote && priced ? formatMoney(quote.total) : "–",
+    blockReason: blockReason(),
     save,
     saving: createBooking.isPending,
     error: createBooking.error && apiErrorMessage(createBooking.error),
