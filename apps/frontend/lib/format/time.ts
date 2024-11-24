@@ -1,4 +1,4 @@
-import { MINUTES_PER_HOUR } from "@/constants/bookings/bookings.constants";
+import { MINUTES_PER_DAY, MINUTES_PER_HOUR } from "@/constants/bookings/bookings.constants";
 import type { TimeRange } from "@/types/bookings";
 
 /** "08:30" to minutes after midnight. */
@@ -21,6 +21,22 @@ export function formatTimeRange(range: TimeRange, compact = false): string {
     return `${formatHour(range.start / MINUTES_PER_HOUR)}–${formatHour(range.end / MINUTES_PER_HOUR)}`;
   }
   return `${formatClock(range.start)}–${formatClock(range.end)}`;
+}
+
+/** "2 t", "1 t 30 min", "45 min" or "2 d" from minutes. */
+export function formatDuration(minutes: number): string {
+  const days = Math.floor(minutes / MINUTES_PER_DAY);
+  const hours = Math.floor((minutes % MINUTES_PER_DAY) / MINUTES_PER_HOUR);
+  const rest = minutes % MINUTES_PER_HOUR;
+  const units = [
+    { amount: days, label: "d" },
+    { amount: hours, label: "t" },
+    { amount: rest, label: "min" },
+  ];
+  return units
+    .filter((unit) => unit.amount > 0)
+    .map((unit) => `${unit.amount} ${unit.label}`)
+    .join(" ");
 }
 
 function isOnTheHour(minutes: number): boolean {

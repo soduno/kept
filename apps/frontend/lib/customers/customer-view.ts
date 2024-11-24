@@ -84,7 +84,7 @@ export function customerDetail(customer: CustomerDto): CustomerDetail {
     upcoming: customer.upcomingBookings.map((booking) => ({
       id: booking.id,
       title: booking.title,
-      resource: booking.resourceName,
+      products: booking.products,
       when: formatShortDateTime(booking.startsAt),
     })),
     openInvoices: formatPrice(customer.openInvoicesTotal),
