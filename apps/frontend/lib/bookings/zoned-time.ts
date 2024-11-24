@@ -24,13 +24,19 @@ function parts(instant: Date): Partial<Record<string, string>> {
   return Object.fromEntries(PARTS.formatToParts(instant).map((part) => [part.type, part.value]));
 }
 
+/** The `YYYY-MM-DD` date of an ISO date-time in the booking time zone. */
+export function zonedDate(isoDateTime: string): string {
+  const local = parts(new Date(isoDateTime));
+  return `${local.year}-${local.month}-${local.day}`;
+}
+
 /**
  * Minutes after midnight on `isoDate` in the booking time zone. A time before the day reads
  * as 0 and one after it as the end of the day, so a booking spanning midnight is cut to the day.
  */
 export function minutesOnDay(isoDateTime: string, isoDate: string): number {
   const local = parts(new Date(isoDateTime));
-  const date = `${local.year}-${local.month}-${local.day}`;
+  const date = zonedDate(isoDateTime);
   if (date < isoDate) return 0;
   if (date > isoDate) return MINUTES_PER_DAY;
   return Number(local.hour) * MINUTES_PER_HOUR + Number(local.minute);
