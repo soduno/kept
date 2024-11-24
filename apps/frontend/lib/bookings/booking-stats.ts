@@ -1,18 +1,48 @@
-import type { BookingDay } from "@kept/contracts";
-import type { BookingStat } from "@/types/bookings";
+import type { BookingToday, TodayBooking } from "@kept/contracts";
+import { bookingDays } from "@/lib/bookings/booking-days";
+import { productSummary } from "@/lib/bookings/product-summary";
+import { formatShortDay } from "@/lib/format/date";
+import { formatClockOf } from "@/lib/format/date-time";
+import type { BookingStat, BookingStatItem } from "@/types/bookings";
 
-/** The four numbers above the timeline, as the API counted them for the day. */
-export function bookingStats(day: BookingDay): BookingStat[] {
-  const collisions = day.conflicts.length;
+function statItem(booking: TodayBooking, time: string, tag: string | null): BookingStatItem {
+  return {
+    id: booking.id,
+    time,
+    customer: booking.title,
+    products: productSummary(booking.products),
+    tag,
+  };
+}
 
+/** An overdue rental shows the day it was due back; a collision the day it starts. */
+function attentionItem(booking: TodayBooking): BookingStatItem {
+  const days = bookingDays(booking);
+  if (booking.overdue) return statItem(booking, formatShortDay(days.to), "Forsinket");
+  return statItem(booking, formatShortDay(days.from), "Kollision");
+}
+
+export function bookingStats(today: BookingToday): BookingStat[] {
   return [
-    { label: "Bookinger i dag", value: String(day.bookingCount), tone: "default" },
-    { label: "Belægning", value: `${day.occupancyPercent} %`, tone: "default" },
     {
-      label: "Kollisioner",
-      value: String(collisions),
-      tone: collisions > 0 ? "warning" : "default",
+      title: "Udlevering i dag",
+      tone: "default",
+      items: today.handOuts.map((booking) =>
+        statItem(booking, formatClockOf(booking.startsAt), booking.conflict ? "Kollision" : null),
+      ),
+      emptyText: "Intet skal udleveres i dag.",
     },
-    { label: "Klar til fakturering", value: String(day.readyToInvoiceCount), tone: "default" },
+    {
+      title: "Retur i dag",
+      tone: "default",
+      items: today.returns.map((booking) => statItem(booking, formatClockOf(booking.endsAt), null)),
+      emptyText: "Intet kommer retur i dag.",
+    },
+    {
+      title: "Kræver handling",
+      tone: "warning",
+      items: today.attention.map(attentionItem),
+      emptyText: "Intet kræver handling lige nu.",
+    },
   ];
 }
