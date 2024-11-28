@@ -22,7 +22,7 @@ const EnvSchema = z
   .object({
     DATABASE_URL: z.url(),
     REDIS_URL: z.url(),
-    API_PORT: z.coerce.number().int().positive().default(4000),
+    API_PORT: z.coerce.number().int().positive().default(4030),
     JWT_SECRET: z.string().min(SECRET_MIN),
     /** The browser reaches the API through the frontend's /api proxy, so the cookie lives there. */
     REFRESH_COOKIE_PATH: z.string().startsWith("/").default("/api/auth"),

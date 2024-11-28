@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import type { NextConfig } from "next";
 
 const ROOT_ENV_FILE = "../../.env";
-const DEFAULT_API_PROXY_TARGET = "http://localhost:4000";
+const DEFAULT_API_PROXY_TARGET = "http://localhost:4030";
 
 // The monorepo keeps one .env at the root; Next only looks in the app folder.
 if (existsSync(ROOT_ENV_FILE)) {
