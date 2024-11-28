@@ -57,8 +57,8 @@ One pnpm workspace orchestrated by Turborepo.
 
 | Path                 | Package           | What it is                                                        |
 | -------------------- | ----------------- | ----------------------------------------------------------------- |
-| `apps/api`           | `@kept/api`       | NestJS HTTP server on `:4000`, one module per domain              |
-| `apps/frontend`      | `@kept/frontend`  | Next.js web app on `:3000`                                        |
+| `apps/api`           | `@kept/api`       | NestJS HTTP server on `:4030`, one module per domain              |
+| `apps/frontend`      | `@kept/frontend`  | Next.js web app on `:3030`                                        |
 | `packages/contracts` | `@kept/contracts` | Zod schemas and DTO types shared by both apps                     |
 | `packages/db`        | `@kept/db`        | Prisma schema, migrations, the generated client and the demo seed |
 
@@ -81,7 +81,7 @@ pnpm db:migrate
 pnpm dev
 ```
 
-Open https://kept.local:3000 and create an account. Without `SMTP_HOST` the activation mail is
+Open https://kept.local:3030 and create an account. Without `SMTP_HOST` the activation mail is
 printed to the API log.
 
 To fill the newest activated account with demo resource types, products, customers, bookings and
