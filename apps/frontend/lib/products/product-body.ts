@@ -87,6 +87,7 @@ export function productBody(
     attributes,
     prices,
     vatClass: formChoice(form, "vatClass", VAT_CLASSES),
+    stock: formNumber(form, "stock") ?? 1,
     status: status(form, intent),
     showInOnlineBooking: formChecked(form, "showOnline"),
     tags,
