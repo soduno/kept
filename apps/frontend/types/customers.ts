@@ -6,7 +6,7 @@ export type AvatarTint = (typeof AVATAR_TINTS)[number];
 
 export interface UpcomingBooking {
   title: string;
-  resource: string;
+  products: string;
   when: string;
 }
 

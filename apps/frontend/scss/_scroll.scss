@@ -1,0 +1,33 @@
+/*
+ * A box that scrolls on its own, with a thin rounded scrollbar that darkens while pointed at.
+ * Chromium and Safari draw it from the ::-webkit-scrollbar parts, which also drop the arrow
+ * buttons; Firefox only knows scrollbar-width and scrollbar-color.
+ */
+@mixin scroll-area {
+  overscroll-behavior: contain;
+
+  &::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  &::-webkit-scrollbar-track,
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 99px;
+    background: var(--color-field-border) padding-box;
+  }
+
+  &:hover::-webkit-scrollbar-thumb {
+    background-color: var(--color-line-dashed);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-field-border) transparent;
+  }
+}
