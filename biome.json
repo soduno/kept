@@ -8,6 +8,7 @@
       "!**/dist",
       "!**/.turbo",
       "!**/src/generated",
+      "!packages/db/seed",
       "!**/next-env.d.ts"
     ]
   },
