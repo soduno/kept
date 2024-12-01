@@ -55,12 +55,12 @@ There is no realtime layer. Clients read over REST and refetch through TanStack 
 
 One pnpm workspace orchestrated by Turborepo.
 
-| Path                 | Package           | What it is                                                        |
-| -------------------- | ----------------- | ----------------------------------------------------------------- |
-| `apps/api`           | `@kept/api`       | NestJS HTTP server on `:4030`, one module per domain              |
-| `apps/frontend`      | `@kept/frontend`  | Next.js web app on `:3030`                                        |
-| `packages/contracts` | `@kept/contracts` | Zod schemas and DTO types shared by both apps                     |
-| `packages/db`        | `@kept/db`        | Prisma schema, migrations, the generated client and the demo seed |
+| Path                 | Package           | What it is                                                       |
+| -------------------- | ----------------- | ---------------------------------------------------------------- |
+| `apps/api`           | `@kept/api`       | NestJS HTTP server on `:4030`, one module per domain             |
+| `apps/frontend`      | `@kept/frontend`  | Next.js web app on `:3030`                                       |
+| `packages/contracts` | `@kept/contracts` | Zod schemas and DTO types shared by both apps                    |
+| `packages/db`        | `@kept/db`        | Prisma schema, migrations, the generated client and the dev seed |
 
 Only the API talks to the database. The frontend talks to the API through a same-origin `/api`
 proxy.
@@ -84,25 +84,25 @@ pnpm dev
 Open https://kept.local:3030 and create an account. Without `SMTP_HOST` the activation mail is
 printed to the API log.
 
-To fill the newest activated account with demo resource types, products, customers, bookings and
-invoices around today, run `pnpm db:seed:demo`. Run it again for fresh demo rows; your own rows
-are left alone.
+`packages/db/seed/dev-seed.json` holds a full copy of the dev database: accounts, products,
+customers, bookings and invoices. `pnpm db:seed` replaces everything in the dev database with it
+and signs everyone out, and `pnpm db:seed:save` writes the current dev data back to the file.
 
 ## Commands
 
-| Command                             | What it does                                                           |
-| ----------------------------------- | ---------------------------------------------------------------------- |
-| `pnpm dev`                          | Runs the API and the frontend in watch mode                            |
-| `pnpm build`                        | Builds every package and app                                           |
-| `pnpm lint`                         | Biome lint and format check                                            |
-| `pnpm format`                       | Biome fixes                                                            |
-| `pnpm typecheck`                    | TypeScript across the workspace                                        |
-| `pnpm test`                         | API end-to-end tests against the real Postgres (`kept_test`) and Redis |
-| `pnpm infra:up` / `pnpm infra:down` | Starts or stops Postgres (port 5433) and Redis (port 6380)             |
-| `pnpm db:migrate`                   | Creates and applies a migration after a schema change                  |
-| `pnpm db:seed:demo`                 | Fills the dev database with demo data                                  |
-
-Before a change is done, `pnpm lint && pnpm typecheck && pnpm test` must pass.
+| Command                                                                                      | What it does                                                           |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `pnpm dev`                                                                                   | Runs the API and the frontend in watch mode                            |
+| `pnpm build`                                                                                 | Builds every package and app                                           |
+| `pnpm lint`                                                                                  | Biome lint and format check                                            |
+| `pnpm format`                                                                                | Biome fixes                                                            |
+| `pnpm typecheck`                                                                             | TypeScript across the workspace                                        |
+| `pnpm test`                                                                                  | API end-to-end tests against the real Postgres (`kept_test`) and Redis |
+| `pnpm infra:up` / `pnpm infra:down`                                                          | Starts or stops Postgres (port 5433) and Redis (port 6380)             |
+| `pnpm db:migrate`                                                                            | Creates and applies a migration after a schema change                  |
+| `pnpm db:seed`                                                                               | Replaces the dev database with the rows in the committed seed file     |
+| `pnpm db:seed:save`                                                                          | Saves the dev database to the seed file                                |
+| Before a change is done, `pnpm lint && pnpm typecheck && pnpm test` must pass. The rules for |
 
 ## Production
 

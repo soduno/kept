@@ -1,6 +1,6 @@
 # One image for the whole workspace: compose.prod.yml runs the API, the frontend and the
 # migrations from it with different commands. Dev dependencies stay in, since the Prisma CLI
-# (migrations) and the demo seed need them.
+# (migrations) needs them.
 FROM node:24-slim
 
 ENV PNPM_HOME=/pnpm
