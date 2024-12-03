@@ -87,22 +87,29 @@ printed to the API log.
 `packages/db/seed/dev-seed.json` holds a full copy of the dev database: accounts, products,
 customers, bookings and invoices. `pnpm db:seed` replaces everything in the dev database with it
 and signs everyone out, and `pnpm db:seed:save` writes the current dev data back to the file.
+Loaded data is moved by whole weeks from the day it was saved, so the bookings sit around today.
+
+To show the project, set `DEMO_TEMPLATE_EMAIL` to an account in the seed and
+`NEXT_PUBLIC_DEMO_LOGIN=true`. The login page then has "Prøv demo": every visitor gets their own
+copy of that account's data, dated around today, which the API deletes with its user after two
+hours.
 
 ## Commands
 
-| Command                                                                                      | What it does                                                           |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `pnpm dev`                                                                                   | Runs the API and the frontend in watch mode                            |
-| `pnpm build`                                                                                 | Builds every package and app                                           |
-| `pnpm lint`                                                                                  | Biome lint and format check                                            |
-| `pnpm format`                                                                                | Biome fixes                                                            |
-| `pnpm typecheck`                                                                             | TypeScript across the workspace                                        |
-| `pnpm test`                                                                                  | API end-to-end tests against the real Postgres (`kept_test`) and Redis |
-| `pnpm infra:up` / `pnpm infra:down`                                                          | Starts or stops Postgres (port 5433) and Redis (port 6380)             |
-| `pnpm db:migrate`                                                                            | Creates and applies a migration after a schema change                  |
-| `pnpm db:seed`                                                                               | Replaces the dev database with the rows in the committed seed file     |
-| `pnpm db:seed:save`                                                                          | Saves the dev database to the seed file                                |
-| Before a change is done, `pnpm lint && pnpm typecheck && pnpm test` must pass. The rules for |
+| Command                             | What it does                                                           |
+| ----------------------------------- | ---------------------------------------------------------------------- |
+| `pnpm dev`                          | Runs the API and the frontend in watch mode                            |
+| `pnpm build`                        | Builds every package and app                                           |
+| `pnpm lint`                         | Biome lint and format check                                            |
+| `pnpm format`                       | Biome fixes                                                            |
+| `pnpm typecheck`                    | TypeScript across the workspace                                        |
+| `pnpm test`                         | API end-to-end tests against the real Postgres (`kept_test`) and Redis |
+| `pnpm infra:up` / `pnpm infra:down` | Starts or stops Postgres (port 5433) and Redis (port 6380)             |
+| `pnpm db:migrate`                   | Creates and applies a migration after a schema change                  |
+| `pnpm db:seed`                      | Replaces the dev database with the rows in the committed seed file     |
+| `pnpm db:seed:save`                 | Saves the dev database to the seed file                                |
+
+Before a change is done, `pnpm lint && pnpm typecheck && pnpm test` must pass.
 
 ## Production
 
