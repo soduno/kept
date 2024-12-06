@@ -35,6 +35,7 @@ import {
   TOKEN_BYTES,
 } from "./auth.constants.js";
 import { AuthRepository, type UserWithMembership } from "./auth.repository.js";
+import { DemoService } from "./demo.service.js";
 import { deviceLabel } from "./device-label.js";
 import { PasswordHasher } from "./password-hasher.js";
 
@@ -75,6 +76,7 @@ export class AuthService {
     private readonly passwordHasher: PasswordHasher,
     private readonly accessTokens: AccessTokenService,
     private readonly mail: MailService,
+    private readonly demo: DemoService,
   ) {}
 
   async register(body: RegisterBody): Promise<void> {
@@ -114,6 +116,12 @@ export class AuthService {
     }
     if (!user.activatedAt) throw new ForbiddenException("account_not_activated");
     return this.startSession(user, { family: uuidv7(), remember: body.remember, userAgent });
+  }
+
+  /** Signs a visitor in to a fresh copy of the demo account. */
+  async startDemo(userAgent: string | null): Promise<IssuedSession> {
+    const user = await this.demo.createAccount();
+    return this.startSession(user, { family: uuidv7(), remember: false, userAgent });
   }
 
   /**
