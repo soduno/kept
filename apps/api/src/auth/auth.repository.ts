@@ -23,7 +23,7 @@ export interface NewRefreshToken {
   expiresAt: Date;
 }
 
-const ME_INCLUDE = {
+export const ME_INCLUDE = {
   memberships: {
     orderBy: { createdAt: "asc" },
     take: 1,

@@ -5,6 +5,8 @@ import { AdminGuard } from "./admin.guard.js";
 import { AuthController } from "./auth.controller.js";
 import { AuthRepository } from "./auth.repository.js";
 import { AuthService } from "./auth.service.js";
+import { DemoRepository } from "./demo.repository.js";
+import { DemoService } from "./demo.service.js";
 import { JwtAuthGuard } from "./jwt-auth.guard.js";
 import { PasswordHasher } from "./password-hasher.js";
 import { RefreshCookie } from "./refresh-cookie.js";
@@ -15,6 +17,8 @@ import { RefreshCookie } from "./refresh-cookie.js";
   providers: [
     AuthService,
     AuthRepository,
+    DemoService,
+    DemoRepository,
     AccessTokenService,
     PasswordHasher,
     RefreshCookie,

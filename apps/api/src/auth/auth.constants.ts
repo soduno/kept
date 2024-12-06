@@ -57,6 +57,18 @@ export const RESEND_ACTIVATION_RATE_LIMIT = {
   perEmail: 3,
 };
 
+/** Each demo sign-in copies the demo data, so one connection gets a few an hour. */
+export const DEMO_RATE_LIMIT = {
+  name: "demo",
+  windowSeconds: HOUR_SECONDS,
+  perIp: 10,
+};
+
+/** A visitor's demo copy lives this long, then the sweep deletes it and its user. */
+export const DEMO_TTL_SECONDS = 2 * HOUR_SECONDS;
+export const DEMO_SWEEP_INTERVAL_MS = 5 * 60 * 1000;
+export const DEMO_EMAIL_DOMAIN = "demo.kept.dk";
+
 export const CHANGE_PASSWORD_RATE_LIMIT = {
   name: "change-password",
   windowSeconds: QUARTER_HOUR_SECONDS,

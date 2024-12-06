@@ -32,6 +32,7 @@ import { RateLimit } from "../infra/rate-limit.decorator.js";
 import { RateLimitGuard } from "../infra/rate-limit.guard.js";
 import {
   CHANGE_PASSWORD_RATE_LIMIT,
+  DEMO_RATE_LIMIT,
   LOGIN_RATE_LIMIT,
   PASSWORD_RESET_RATE_LIMIT,
   REGISTER_RATE_LIMIT,
@@ -89,6 +90,19 @@ export class AuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<SessionDto> {
     const issued = await this.authService.login(body, request.headers["user-agent"] ?? null);
+    this.refreshCookie.write(reply, issued.refreshToken, issued.remember);
+    return issued.session;
+  }
+
+  @Post("demo")
+  @HttpCode(200)
+  @UseGuards(RateLimitGuard)
+  @RateLimit(DEMO_RATE_LIMIT)
+  async startDemo(
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<SessionDto> {
+    const issued = await this.authService.startDemo(request.headers["user-agent"] ?? null);
     this.refreshCookie.write(reply, issued.refreshToken, issued.remember);
     return issued.session;
   }
