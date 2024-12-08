@@ -47,6 +47,13 @@ const EnvSchema = z
     SMTP_USER: OptionalKey,
     SMTP_PASS: OptionalKey,
     MAIL_FROM: OptionalKey,
+    /**
+     * The account in the dev seed whose data "Prøv demo" copies for each visitor. Without it
+     * there is no demo sign-in.
+     */
+    DEMO_TEMPLATE_EMAIL: OptionalKey.refine(
+      (value) => value === null || z.email().safeParse(value).success,
+    ),
   })
   .refine((config) => !config.SMTP_HOST || config.MAIL_FROM, {
     message: "MAIL_FROM is required when SMTP_HOST is set",

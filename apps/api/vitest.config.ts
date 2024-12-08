@@ -23,6 +23,8 @@ export default defineConfig({
       ECONOMIC_APP_SECRET_TOKEN: "",
       // Tests never reach the real mail server; mails go to the log or to a spy.
       SMTP_HOST: "",
+      // "Prøv demo" copies this account from the committed dev seed.
+      DEMO_TEMPLATE_EMAIL: "mail@simonduun.com",
     },
     fileParallelism: false,
   },
