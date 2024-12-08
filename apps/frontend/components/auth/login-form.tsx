@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/auth/checkbox";
 import { PrimaryButton } from "@/components/auth/primary-button";
 import { TextButton } from "@/components/auth/text-button";
 import { TextField } from "@/components/auth/text-field";
+import { ActionButton } from "@/components/ui/action-button";
 import { FormError } from "@/components/ui/form-error";
 import { useLoginForm } from "@/hooks/auth/use-login-form";
 import "@/scss/components/auth/login-form.scss";
@@ -20,6 +21,10 @@ export function LoginForm() {
     activationResent,
     email,
     resendActivation,
+    showDemo,
+    startDemo,
+    demoBusy,
+    demoLabel,
   } = useLoginForm();
 
   return (
@@ -55,6 +60,16 @@ export function LoginForm() {
       <PrimaryButton type="submit" busy={busy}>
         {submitLabel}
       </PrimaryButton>
+      {showDemo && (
+        <div className="login_form_demo">
+          <ActionButton tone="quiet" onClick={startDemo} busy={demoBusy}>
+            {demoLabel}
+          </ActionButton>
+          <span className="login_form_demo_hint">
+            Du får din egen kopi med eksempeldata. Den slettes efter 2 timer.
+          </span>
+        </div>
+      )}
     </form>
   );
 }
