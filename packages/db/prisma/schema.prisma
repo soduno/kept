@@ -60,6 +60,8 @@ model Organization {
   openInvoiceCount    Int          @default(0) @map("open_invoice_count")
   openInvoiceTotal    Int          @default(0) @map("open_invoice_total")
   paidInvoiceCount    Int          @default(0) @map("paid_invoice_count")
+  /// Set on a visitor's copy of the demo data; the copy and its user are deleted after this.
+  demoExpiresAt       DateTime?    @map("demo_expires_at") @db.Timestamptz(3)
   createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
 
   members       Membership[]
@@ -73,6 +75,8 @@ model Organization {
   integrations  Integration[]
   syncEntries   IntegrationSyncEntry[]
 
+  /// The sweep that deletes expired demo copies.
+  @@index([demoExpiresAt])
   @@map("organizations")
 }
 
