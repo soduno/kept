@@ -17,6 +17,10 @@ export function login(client: ApiClient, body: LoginBody): Promise<SessionDto> {
   return client.post("/auth/login", body);
 }
 
+export function startDemo(client: ApiClient): Promise<SessionDto> {
+  return client.post("/auth/demo");
+}
+
 export function register(client: ApiClient, body: RegisterBody): Promise<void> {
   return client.send("POST", "/auth/register", body);
 }
