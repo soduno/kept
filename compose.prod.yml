@@ -40,7 +40,10 @@ services:
 
   migrate:
     <<: *app
-    build: .
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_DEMO_LOGIN: ${NEXT_PUBLIC_DEMO_LOGIN:-false}
     command: ["pnpm", "db:deploy"]
     restart: "no"
     depends_on:

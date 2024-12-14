@@ -3,7 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["API_PROXY_TARGET"],
+      "env": ["API_PROXY_TARGET", "NEXT_PUBLIC_DEMO_LOGIN"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "dev": {

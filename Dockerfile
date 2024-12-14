@@ -22,6 +22,9 @@ COPY . .
 # fixed here: the api service on the compose network. turbo.json passes it through to the build.
 ARG API_PROXY_TARGET=http://api:4000
 ENV API_PROXY_TARGET=$API_PROXY_TARGET
+# "Prøv demo" is shown or hidden at build time; compose.prod.yml passes it from .env.
+ARG NEXT_PUBLIC_DEMO_LOGIN=false
+ENV NEXT_PUBLIC_DEMO_LOGIN=$NEXT_PUBLIC_DEMO_LOGIN
 ENV NEXT_PUBLIC_API_URL=/api
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build
