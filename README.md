@@ -124,3 +124,26 @@ docker compose -f compose.prod.yml up -d --build
 
 Deploy a new version with `git pull` and the same `up -d --build`; migrations run before the API
 starts. Without `SMTP_HOST` the emails are in `docker compose -f compose.prod.yml logs api`.
+
+### GitHub Actions
+
+[Deploy](.github/workflows/deploy.yml) runs on pushes to `main` and manual runs on `main`.
+It connects to `administrator@ssh.duun.me` through Cloudflare Access. A dedicated SSH key can
+only run [the deploy script](scripts/deploy.sh). The server fast-forwards its clean checkout
+to the latest main, builds the Docker image, runs migrations before the API starts and checks
+`/api/health` (Postgres and Redis) and the frontend homepage.
+
+Set these [Actions secrets](https://github.com/soduno/kept/settings/secrets/actions) in Kept.
+
+- `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` for the Cloudflare Access SSH service token.
+- `DEPLOY_KNOWN_HOSTS` containing the verified host key line for `ssh.duun.me`.
+- `DEPLOY_SSH_KEY` containing a dedicated Kept private key. Add the public key to
+  `~administrator/.ssh/authorized_keys` with the following prefix.
+
+```text
+restrict,command="/usr/bin/bash /srv/apps/kept-booking/scripts/deploy.sh"
+```
+
+For the first deployment, check out `main` including the script at `/srv/apps/kept-booking`
+and configure the two environment files above. The server account needs Git access to origin,
+Docker Compose, flock and curl. To deploy manually, run `bash /srv/apps/kept-booking/scripts/deploy.sh`.
