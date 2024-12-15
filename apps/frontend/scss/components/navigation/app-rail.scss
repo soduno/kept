@@ -88,7 +88,8 @@
     font-size: 11px;
   }
 
-  &_cta {
+  &_cta:any-link {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;

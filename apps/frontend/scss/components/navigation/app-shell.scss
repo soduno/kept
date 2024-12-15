@@ -38,3 +38,120 @@
     overflow-x: hidden;
   }
 }
+
+.app_shell_top {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  body:has(.app_shell_toggle[aria-expanded="true"]) {
+    overflow: hidden;
+  }
+
+  .app_shell {
+    --rail-gap: 12px;
+    --bar-height: 56px;
+    --bar-bottom: calc(var(--bar-height) + var(--rail-gap));
+    flex-direction: column;
+    flex-wrap: nowrap;
+    padding-top: var(--bar-bottom);
+    box-sizing: border-box;
+
+    &_top {
+      position: fixed;
+      inset: var(--rail-gap) var(--rail-gap) auto;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--bar-height);
+      padding: 0 16px;
+      border-radius: 20px;
+      background: var(--color-rail);
+      color: var(--color-rail-fg);
+      box-shadow: 0 0 0 var(--rail-gap) var(--color-page);
+
+      .brand_mark_monogram {
+        background: var(--color-mint);
+        color: var(--color-on-mint);
+      }
+
+      .brand_mark_name {
+        font-size: 18px;
+        color: #fff;
+      }
+    }
+
+    &_toggle {
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    &_menu {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    &_top:has(.app_shell_toggle[aria-expanded="false"]) + :where(.app_shell_aside) {
+      display: none;
+    }
+
+    &_aside {
+      width: 100%;
+      flex: none;
+      border: 0;
+      position: fixed;
+      inset: var(--bar-bottom) 0 0;
+      z-index: 14;
+      background: var(--color-page);
+      overscroll-behavior: contain;
+      overflow-y: auto;
+
+      .app_rail {
+        min-height: min-content;
+        align-self: flex-start;
+      }
+    }
+
+    &_top:has(.app_shell_toggle[aria-expanded="true"]) ~ :where(.app_shell_main) {
+      visibility: hidden;
+    }
+
+    &_main {
+      min-width: 0;
+      flex: 1 1 auto;
+      padding: var(--rail-gap);
+      overflow-x: visible;
+    }
+  }
+}
+
+@media (min-width: 1320px) {
+  .app_shell:has(.booking_overview_header) {
+    height: 100dvh;
+    min-height: 0;
+    flex-wrap: nowrap;
+
+    .app_shell_aside,
+    .app_shell_main {
+      min-height: 0;
+    }
+
+    .app_rail {
+      overflow-y: auto;
+    }
+
+    .app_shell_main {
+      gap: clamp(12px, 2dvh, 20px);
+      padding-block: clamp(12px, 2.5dvh, 28px);
+      overflow-y: auto;
+    }
+  }
+}

@@ -197,3 +197,49 @@
     gap: 8px;
   }
 }
+
+@media (max-width: 940px) {
+  .date_range_picker_popover {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    margin: auto;
+    max-width: calc(100vw - 24px);
+    height: fit-content;
+    max-height: 90dvh;
+    overflow: auto;
+  }
+}
+
+@media (max-width: 940px) {
+  .date_range_picker {
+    &_popover {
+      flex-direction: column;
+      width: min(420px, 94vw);
+    }
+
+    &_shortcuts {
+      flex-direction: row;
+      width: auto;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    &_main {
+      flex: none;
+      padding: 12px;
+    }
+
+    &_fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &_arrow {
+      display: none;
+    }
+
+    &_buttons {
+      flex-wrap: wrap;
+    }
+  }
+}

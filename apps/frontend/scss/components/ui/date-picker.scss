@@ -81,3 +81,16 @@
     }
   }
 }
+
+@media (max-width: 680px) {
+  .date_picker_popover {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    margin: auto;
+    max-width: calc(100vw - 24px);
+    height: fit-content;
+    max-height: 90dvh;
+    overflow: auto;
+  }
+}

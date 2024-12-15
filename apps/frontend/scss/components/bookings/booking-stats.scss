@@ -2,7 +2,7 @@
 
 .booking_stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 16px;
 
   &_card {
@@ -145,5 +145,20 @@
     height: 56px;
     border-radius: 10px;
     background: var(--color-neutral-soft);
+  }
+}
+
+@media (min-width: 1320px) {
+  .booking_stats {
+    flex: 0 1 auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 124px;
+    max-height: min(420px, 32dvh);
+
+    &_card {
+      min-width: 0;
+      padding: clamp(10px, 1.6dvh, 16px) clamp(10px, 1.2vw, 18px);
+    }
   }
 }

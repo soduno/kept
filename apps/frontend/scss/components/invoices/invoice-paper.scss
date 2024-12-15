@@ -86,7 +86,7 @@
     flex-direction: column;
     align-self: flex-end;
     gap: 8px;
-    width: 300px;
+    width: min(100%, 300px);
     margin: 0;
     font-size: 13px;
   }
@@ -118,5 +118,12 @@
   &_note {
     margin: 0 0 8px;
     color: var(--color-ink);
+  }
+}
+
+@media (max-width: 640px) {
+  .invoice_paper_lines {
+    display: block;
+    overflow-x: auto;
   }
 }

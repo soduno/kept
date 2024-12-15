@@ -42,3 +42,17 @@
     }
   }
 }
+
+@media (max-width: 680px) {
+  .new_booking_window_fields {
+    grid-template-columns: minmax(0, 1fr);
+
+    &_arrow {
+      display: none;
+    }
+
+    &_end {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    }
+  }
+}
